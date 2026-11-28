@@ -1218,6 +1218,7 @@ html[data-theme=dark] .gs-o.sel i{border-color:#3DBE7A;background:#3DBE7A}
 .om-col .om-title,.om-col .om-kind,.om-col .om-src{color:var(--om-acc)!important}.om-col .om-text{color:inherit!important}.om-col .om-kind{background:rgba(255,255,255,.18);border-color:currentColor}.om-col .om-close{color:inherit!important;background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.4)!important}.om-col .om-orn{color:var(--om-acc)}
 .om-pal{display:flex;flex-wrap:wrap;gap:8px}.om-pal button,.om-pal-c{width:38px;height:38px;border-radius:50%;border:2px solid var(--border);cursor:pointer;display:grid;place-items:center;position:relative;overflow:hidden}.om-pal button.on{box-shadow:0 0 0 3px var(--green)}.om-pal-c input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .om-fk{display:flex;align-items:center;gap:8px;margin-bottom:8px}.om-fk b{width:78px;font-size:13px;flex-shrink:0}.om-fk select{flex:1;min-width:0;padding:8px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}.om-fk input{width:90px}.om-fk span{width:22px;font-size:12px;color:var(--text-muted)}
+.srm-it{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:12px 8px;border:none;border-bottom:1px solid var(--border);background:none;font:inherit;color:var(--text);cursor:pointer}.srm-it b{display:block;font-size:15px}.srm-it small{color:var(--text-muted);font-size:12px}.srm-ic{width:38px;height:38px;border-radius:12px;background:rgba(15,123,62,.1);color:var(--green);display:grid;place-items:center;flex-shrink:0}
 .pa-att{display:block;font-size:10px;font-weight:600;opacity:.6;margin-top:2px;color:var(--text-muted)}
 .ag-c.e{background:#ECECEF;color:#6B6B72}.sa-grid td.ag-c{font-size:12px;min-width:46px;cursor:pointer}.sa-grid th small{font-size:10px;opacity:.75;font-weight:600}.sa-vw button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .sa-ch-box{background:var(--card,#fff);color:var(--text);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.sa-ch-box>b{font-size:16px;margin:0 4px 4px}.sa-ch-box>button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;text-align:start;cursor:pointer}.sa-ch-box>button>span{width:42px;height:42px;border-radius:13px;background:#EAF5EE;color:#1E7A46;display:grid;place-items:center;flex:none}.sa-ch-box>button b{display:block;font-size:15px}.sa-ch-box>button small{color:var(--text-muted);font-size:12.5px}.sa-ch-box>.sa-ch-x{justify-content:center;border:0;color:var(--text-muted);padding:8px}
@@ -1883,6 +1884,15 @@ function tajweedSummary(levels){
   if(cur.length) parts.push('يدرس: '+cur.join('، '));
   return parts.length? parts.join(' · ') : 'لم يبدأ التجويد بعد';
 }
+// «مقدار الحفظ» إذا رقم بس بينكتب جنبه جزء/أجزاء
+// زر «التقارير» بملف الطالب: بيفتح اختيار بين الشامل والحفظ والتجويد
+window.stuRepMenu = (sid, h, t)=>{
+  const opts = [...(h?[['list','التقرير الشامل','كل إشي عن الطالب: الحفظ والمراجعة والحضور والتجويد',`window.studentReport('${sid}')`],['book','تقرير الحفظ','الأوراد والمراجعة والحضور للفترة اللي بتختارها',`window.stuRep('${sid}','hifz')`]]:[]), ...(t?[['checksq','تقرير التجويد','المستويات والعلامات والشهادات وحضور التجويد',`window.stuRep('${sid}','taj')`]]:[])];
+  const o = calSheet(`<div class="cl-sh-h">التقارير</div>${opts.map(([ic,l,sub,fn])=>`<button class="srm-it" data-fn="${fn.replace(/"/g,'&quot;')}"><span class="srm-ic">${icon(ic,18)}</span><span style="flex:1"><b>${l}</b><small>${sub}</small></span>${icon('chevronL',14)}</button>`).join('')}<div class="ux-btns" style="margin-top:10px"><button class="ux-no">إغلاق</button></div>`);
+  o.querySelector('.ux-no').onclick = ()=>o.remove();
+  o.querySelectorAll('.srm-it').forEach(b=>b.onclick = ()=>{ o.remove(); (new Function(b.dataset.fn))(); });
+};
+function hifzTxt(v){ const t = String(v==null?'':v).trim(); if(!t) return ''; if(!/^\d+(\.\d+)?$/.test(t)) return t; const n = +t; return n + (n>=3 && n<=10 && n%1===0 ? ' أجزاء' : ' جزء'); }
 function tajweedProgressLabel(s){ return tajweedSummary(s.tajweedLevels); }
 function canViewSupervisors(){ return state.role==='admin' || (state.role==='supervisor' && state.capabilities && state.capabilities.viewSupervisors===true); }
 function canViewRecordTime(){ return state.role==='admin' || (state.capabilities && state.capabilities.viewRecordTime===true); }
@@ -2804,7 +2814,7 @@ function rpPage(x, pred, perTxt){
   const rpc = c.bauto!==false ? brInk(x.branchId) : c.color;
   const rpcR = cssRgb(rpc) || [15,123,62];
   return `<section class="rp-sheet" style="--rpc:${rpc};--rpg1:${rgbCss(rgbMix(rpcR,[255,255,255],.22))};--rpg2:${rgbCss(rgbMix(rpcR,[0,0,0],.4))}"><div class="rp-share-row"><button class="rp-share" data-sid="${x.id}" title="إرسال تقرير ${rpEsc(x.name)} عبر واتساب" onclick="window.rpShare(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11 11 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z"/></svg><span>إرسال</span></button></div><div class="rp-top">${c.logo?`<img class="rp-logo" src="${c.logo}" alt="">`:''}<div style="flex:1"><div class="rp-brand">${rpEsc(c.header)}</div><div class="rp-sub">${rpEsc(c.title)}</div></div><div class="rp-date">${rpEsc(perTxt)}<br>أُعدّ بتاريخ ${dName(todayStr())}</div></div>
-  <div class="rp-name">${rpEsc(x.name)}</div><div class="rp-meta">${rpEsc(isTaj ? tajBrName(x) : bn)}${x.age?' · العمر '+rpEsc(x.age):''}${!isTaj && x.hifzAmount?' · مقدار الحفظ '+rpEsc(x.hifzAmount):''}</div>
+  <div class="rp-name">${rpEsc(x.name)}</div><div class="rp-meta">${rpEsc(isTaj ? tajBrName(x) : bn)}${x.age?' · العمر '+rpEsc(x.age):''}${!isTaj && x.hifzAmount?' · مقدار الحفظ '+rpEsc(hifzTxt(x.hifzAmount)):''}</div>
   ${c.secs.filter(q=>q[1]).map(q=>PP[q[0]]||'').join('')}
   ${c.sign?sigLine(x.branchId):''}${c.footer?`<div class="rp-foot">${rpEsc(c.footer)}</div>`:''}${c.wm!==false?`<div class="rp-stamp"><div class="rp-stamp-in"><img class="rp-stamp-e" alt="" src="${RP_WM_LOGO}"><img class="rp-stamp-w" alt="شعبة الحفاظ" src="${RP_WORD_LOGO}"></div><img class="rp-stamp-tex" alt="" src="${RP_STAMP_TEX}"></div>`:''}</section>`;
 }
@@ -5140,6 +5150,12 @@ async function saReport(ym){
   document.body.appendChild(el);
   el.querySelector('.rp-wrap').style.zoom = Math.min(1,(innerWidth-16)/794);
 }
+async function brSetMain(id, email){
+  const b = cache.branches.find(x=>x.id===id); if(!b) return;
+  try{ await updateDoc(doc(db,'branches',id), {mainSup: email||''}); b.mainSup = email||''; auditLog('المشرف الأساسي للشعبة', ''+b.name, email||'بدون'); navToast('انحفظ ✓'); render(); }
+  catch(e){ alert('تعذّر الحفظ: '+e.message); }
+}
+window.brSetMain = brSetMain;
 async function brSetResp(id, email){
   const b = cache.branches.find(x=>x.id===id); if(!b) return;
   try{ await updateDoc(doc(db,'branches',id), {supRespEmail: email||''}); b.supRespEmail = email||''; auditLog('مسؤول حضور المشرفين', ''+b.name, email||'بدون'); render(); }
@@ -5830,6 +5846,7 @@ async function renderView(){
     case 'calendar': return await calendarView();
     case 'certsAll': return await certsAllView();
     case 'surahCards': return await surahCardsView();
+    case 'quizzesAll': return await quizzesAllView();
     case 'openMsgs': return omEditView();
     case 'repForm': return await repFormView();
     case 'repFormsEdit': return await repFormsEditView();
@@ -6081,7 +6098,7 @@ function quickStudentRows(list){
       <div class="row-left" style="align-items:flex-start">${avatarBlock(38, s.photo, s.name, false)}
         <div>
           <div class="row-title">${s.name} <span class="badge gold" style="margin-inline-start:4px">${getBranch(s.branchId).name}</span></div>
-          <div class="row-sub">${s.age?('العمر '+s.age+' · '):''}الحفظ: ${s.hifzAmount||'—'} · النقاط: ${s.points||0}</div>
+          <div class="row-sub">${s.age?('العمر '+s.age+' · '):''}الحفظ: ${hifzTxt(s.hifzAmount)||'—'} · النقاط: ${s.points||0}</div>
           <div class="row-sub">${tajweedSummary(s.tajweedLevels)}</div>
           ${phones? `<div class="row-sub">${phones}</div>`:''}
         </div>
@@ -6091,13 +6108,13 @@ function quickStudentRows(list){
   }).join('');
 }
 function quickStudentsView(){
-  const sorted = [...cache.students].sort((a,b)=> getBranch(a.branchId).name.localeCompare(getBranch(b.branchId).name,'ar') || a.name.localeCompare(b.name,'ar'));
+  const sorted = [...cache.students].sort(byName);
   return subheader('إجمالي الطلاب ('+cache.students.length+')', homeRoute()) + `
   <div class="search-box">${icon('search',15)}<input placeholder="ابحث باسم الطالب..." oninput="window.filterQuickStudents(this.value)"></div>
   <div class="list" id="qs-list" style="margin-top:14px">${quickStudentRows(sorted)}</div>`;
 }
 function filterQuickStudents(q){
-  const sorted = [...cache.students].filter(s=>s.name.includes(q)).sort((a,b)=> getBranch(a.branchId).name.localeCompare(getBranch(b.branchId).name,'ar') || a.name.localeCompare(b.name,'ar'));
+  const sorted = [...cache.students].filter(s=>s.name.includes(q)).sort(byName);
   document.getElementById('qs-list').innerHTML = quickStudentRows(sorted);
 }
 async function quickBranchesView(){
@@ -6187,6 +6204,7 @@ function directory(){
   + ((state.role==='admin' || canDo('addStudent')) ? `<div class="fab" onclick="window.goto('addStudentForm')">${icon('plus',22)}</div>` : '');
 }
 function directoryRows(list){
+  list = [...list].sort(byName);
   if(!list.length) return `<div class="empty"><div class="e-icon">${icon('search',26)}</div>لا توجد نتائج</div>`;
   return list.map(s=>`
     <div class="row" onclick="window.goto('studentProfile',{id:'${s.id}',from:'adminDirectory'})">
@@ -6208,7 +6226,7 @@ function dirChips(){
   }
   return h;
 }
-function dirJuz(s){ const d = cache.details[s.id]; if(d){ try{ const m = studentInsights(s, d).memCount||0; return fmtNum(Math.round(m/604*300)/10)+' جزء'; }catch(e){} } return s.hifzAmount ? rpEsc(s.hifzAmount) : '—'; }
+function dirJuz(s){ const d = cache.details[s.id]; if(d){ try{ const m = studentInsights(s, d).memCount||0; return fmtNum(Math.round(m/604*300)/10)+' جزء'; }catch(e){} } return s.hifzAmount ? hifzTxt(s.hifzAmount) || rpEsc(s.hifzAmount) : '—'; }
 function dirSetBr(b){ dirBr = b; if(b!=='all'){ dirGrp = getBranch(b).type==='taj' ? 'taj' : 'hifz'; } render(); }
 function dirSetGrp(g){ dirGrp = g; dirBr = 'all'; render(); }
 window.dirSetBr = dirSetBr; window.dirSetGrp = dirSetGrp;
@@ -7097,6 +7115,8 @@ function branchDetail(){
   ${state.role!=='admin' && canBrSet(b.id) ? `<details class="br-set" ${brSaveBar(b)?'open':''}><summary>${icon('pencil',15)} <b>يوم دوام الشعبة</b><small>بيتغيّر بجدول الحضور والتنبيهات</small></summary>${(tj ? [['tajweed','التجويد']] : [['attendance','المواعيد']]).map(([k,l])=>brDaySel(b,k,l)).join('')}</details>` : ''}
   ${state.role==='admin' ? `<details class="br-set" ${brSaveBar(b)?'open':''}><summary>${icon('pencil',15)} <b>إعدادات الشعبة</b><small>أيام الدوام ولون الشعبة</small></summary>` : ''}
   ${state.role==='admin' ? `<div class="field" style="margin-top:12px"><label>اسم الشعبة</label><input type="text" value="${rpEsc(b.name)}" onchange="window.brRename('${b.id}',this.value)"></div>` : ''}
+  ${state.role==='admin' ? (()=>{ const sups = (cache.supervisors||[]).filter(sv=>(sv.branchIds||[]).includes(b.id)); const cur = String(b.mainSup||'').toLowerCase();
+      return `<div class="field" style="margin-top:12px"><label>المشرف الأساسي (توقيعه بيطلع على تقارير الشعبة)</label><select onchange="window.brSetMain('${b.id}',this.value)"><option value="">تلقائي (أول مشرف عنده توقيع)</option>${sups.map(sv=>`<option value="${String(sv.id).toLowerCase()}" ${cur===String(sv.id).toLowerCase()?'selected':''}>${rpEsc(sv.name||sv.id)}${sv.sign?' ✓ عنده توقيع':' — بدون توقيع'}</option>`).join('')}</select><div class="row-sub" style="margin-top:4px">لما انت تعمل تقرير لطالب من هالشعبة، بيطلع اسم وتوقيع هالمشرف بخانة «المشرف». ولما مشرف يعمل التقرير بيطلع توقيعه هو.</div></div>`; })() : ''}
   ${state.role==='admin' ? `<div class="field" style="margin-top:12px"><label>مسؤول تسجيل حضور المشرفين بهالشعبة</label><select onchange="window.brSetResp('${b.id}',this.value)"><option value="">بدون (المدير بس)</option>${(cache.supervisors||[]).map(sv=>`<option value="${String(sv.id).toLowerCase()}" ${String(b.supRespEmail||'').toLowerCase()===String(sv.id).toLowerCase()?'selected':''}>${rpEsc(sv.name||sv.id)}</option>`).join('')}</select><div class="row-sub" style="margin-top:4px">بيسجّل حضور مشرفي هالشعبة (موعد الشعبة والتجويد واجتماع اللجنة) وبيشوف تقييمهم.</div></div>` : ''}
   ${state.role==='admin' ? `<label class="pl-opt" style="margin-top:12px"><input type="checkbox" ${tj?'checked':''} onchange="window.brSetType('${b.id}',this.checked)"><div><b>شعبة تجويد</b><small>طلابها بيبيّن عندهم حضور التجويد ومستوياته بس، وإلها ترتيب لحالها. وبتقدر تحط فيها طلاب من شعب التحفيظ من «تعديل بيانات الطالب».</small></div></label>` : ''}
   ${state.role==='admin' ? (tj ? [['tajweed','التجويد']] : [['attendance','المواعيد']]).map(([k,l])=>brDaySel(b,k,l)).join('') : ''}
@@ -7114,11 +7134,13 @@ function filterBranchStudents(q, bid){
   const list = cache.students.filter(s=>inBr(s,bid) && s.name.includes(q));
   document.getElementById('branch-student-list').innerHTML = branchStudentRows(list);
 }
+const byName = (a,b) => String(a.name||'').localeCompare(String(b.name||''),'ar');
 function branchStudentRows(list){
+  list = [...list].sort(byName);
   if(!list.length) return `<div class="empty"><div class="e-icon">${icon('cap',26)}</div>لا يوجد طلاب في هذه الشعبة بعد</div>`;
   return list.map(s=>`
     <div class="row" onclick="window.goto('studentProfile',{id:'${s.id}',from:'adminBranches'})">
-      <div class="row-left">${avatarBlock(38, s.photo, s.name, false)}<div><div class="row-title">${s.name}</div><div class="row-sub">${s.hifzAmount||'—'} · ${tajweedProgressLabel(s)}</div></div></div>
+      <div class="row-left">${avatarBlock(38, s.photo, s.name, false)}<div><div class="row-title">${s.name}</div><div class="row-sub">${hifzTxt(s.hifzAmount)||'—'} · ${tajweedProgressLabel(s)}</div></div></div>
       <div style="display:flex;align-items:center;gap:10px">${state.role==='admin' && s.tajBranchId && s.tajBranchId===state.params.id ? `<span title="إزالة من الشعبة" onclick="event.stopPropagation();window.brRemoveStu('${s.id}','${s.tajBranchId}')" style="color:#B23A3A;cursor:pointer;padding:6px">${icon('trash',16)}</span>` : ''}<div class="chevron">${icon('chevronL',14)}</div></div>
     </div>`).join('');
 }
@@ -7477,13 +7499,14 @@ async function studentProfileView(mode){
   const selfCard = showH ? selfPlanHTML(s, from) : '';
   setTimeout(dashAfter, 80);
   const fabRec = (mode==='manage' && state.role!=='student' && canHifzFor(s) && !s._noFab) ? `<button class="rec-fab" title="تسجيل ورد" aria-label="تسجيل ورد" onclick="window.goto('wirdForm',{id:'${s.id}',from:'${from}'})">${icon('plus',24,2.2)}</button>` : '';
-  const editData = (canEdit && canDo('editStudent')) ? `<button class="sr-open" onclick="window.goto('editStudentForm',{id:'${s.id}',from:'${from}'})">${icon('pencil',14,2)} تعديل البيانات</button>` : '';
+  const editData = ((canEdit && canDo('editStudent')) ? `<button class="sr-open" onclick="window.goto('editStudentForm',{id:'${s.id}',from:'${from}'})">${icon('pencil',14,2)} تعديل البيانات</button>` : '')
+    + (state.role==='admin' && !s.isStaff ? `<button class="sr-open" style="color:#B23A3A;border-color:#E7B4B4" onclick="window.deleteStudentFully('${s.id}','${from}')">${icon('trash',14,2)} حذف ملف الطالب</button>` : '');
   let body = (fabRec ? `<div class="fab-stack">${fabRec}</div>` : '') + `<div style="display:flex; flex-direction:column; align-items:center; margin-top:6px">
     ${entityAvatar(64, s.photo, s.name, 'student', s.id, canEditBranch(s.branchId) && canDo('editStudent'))}
     ${s.photo && canEditBranch(s.branchId) && canDo('editStudent') ? `<div class="row-sub" style="cursor:pointer; margin-top:6px; color:#B23A3A" onclick="window.removeEntityPhoto('student','${s.id}')">إزالة الصورة</div>` : ''}
     <div style="font-weight:700; margin-top:9px; display:flex; align-items:center; gap:8px; justify-content:center">${s.name}</div>
     <div class="row-sub">${getBranch(s.branchId).name}${s.tajBranchId && cache.branches.some(b=>b.id===s.tajBranchId) ? ' · تجويد: '+getBranch(s.tajBranchId).name : ''}${stBadge(s)}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${editData}${state.role!=='student' && showH ? `<button class="sr-open" onclick="window.studentReport('${s.id}')">${icon('list',15)} التقرير الشامل</button><button class="sr-open" onclick="window.stuRep('${s.id}','hifz')">${icon('book',15)} تقرير الحفظ</button>` : ''}${state.role!=='student' && (canSeeTajOf(s)) ? `<button class="sr-open" onclick="window.stuRep('${s.id}','taj')">${icon('checksq',15)} تقرير التجويد</button>` : ''}${(state.role==='admin'||state.role==='supervisor') && canEditBranch(s.branchId) && !s.isStaff ? `<button class="sr-open" onclick="window.rhOpen('exportData',{bid:'${s.branchId}',sid:'${s.id}'})">${icon('chart',15)} التقارير</button>` : ''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${editData}${state.role!=='student' && (showH || canSeeTajOf(s)) ? `<button class="sr-open" onclick="window.stuRepMenu('${s.id}',${showH?1:0},${canSeeTajOf(s)?1:0})">${icon('chart',15)} التقارير</button>` : ''}</div>
   </div>
   ${state.role==='student' ? sessRemindHTML(s) + selfCard : ''}
   ${dash}
@@ -7499,19 +7522,18 @@ async function studentProfileView(mode){
     const adjHtml = (detD.pointsAdjustments||[]).length ? `<div class="section-title"><span class="bar"></span>سجل تعديلات النقاط</div><div class="list">${detD.pointsAdjustments.map(a=>`<div class="row"><div><div class="row-title">${noEmo(a.reason)||'—'}</div><div class="row-sub">${a.date||''} · ${a.recordedBy||''}</div>${recTimeLine(a)}</div><span class="badge ${a.delta>0?'green':'red'}">${a.delta>0?'+':''}${a.delta}</span></div>`).join('')}</div>` : '';
     const phonesList = (s.phones && s.phones.length) ? s.phones : (s.phone? [{type:'—',number:s.phone}] : []);
     const tajCanEdit = mode==='manage' && canTajFor(s) && canDo('tajweedLevels');
-    if(state.role==='student') body += `<div class="list" style="margin-top:16px"><div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${s.hifzAmount||'—'}</span></div></div>`;
+    if(state.role==='student') body += `<div class="list" style="margin-top:16px"><div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${hifzTxt(s.hifzAmount)||'—'}</span></div></div>`;
     else body += `<div class="list" style="margin-top:16px">
       <div class="row"><span class="row-sub">العمر</span><span class="row-title">${s.age||'—'} سنة</span></div>
       ${phonesList.length? phonesList.map(p=>{ const w = waNum(p.number||p), tel = String(p.number||p).replace(/[^\d+]/g,''); return `<div class="row"><span class="row-sub">هاتف ${p.type}</span><span class="row-title" style="display:flex;align-items:center;gap:8px"><span dir="ltr">${rpEsc(p.number||p)}</span>${w?`<a class="st-wa" href="https://wa.me/${w}" target="_blank" rel="noopener" title="واتساب ${rpEsc(p.type||'')}" aria-label="واتساب"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>`:''}${tel?`<a class="st-tel" href="tel:${tel}" title="اتصال" aria-label="اتصال"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></a>`:''}</span></div>`; }).join('') : `<div class="row"><span class="row-sub">رقم التواصل</span><span class="row-title">—</span></div>`}
       <div class="row"><span class="row-sub">الصف الدراسي</span><span class="row-title">${gradeTxt(s)||'—'}</span></div>
       ${s.orphan ? `<div class="row"><span class="row-sub">حالة الأبوين</span><span class="row-title">${ORPHAN[s.orphan]||''}</span></div>` : ''}
       <div class="row"><span class="row-sub">تاريخ الميلاد</span><span class="row-title">${s.birthDate||'—'}</span></div>
-      <div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${s.hifzAmount||'—'}</span></div>
+      <div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${hifzTxt(s.hifzAmount)||'—'}</span></div>
       <div class="row"><span class="row-sub">النقاط</span><span class="row-title">${s.points||0}</span></div>
     </div>${s.notes? `<div class="alert" style="background:#FBF3DE;color:#8A6D1A;margin-top:12px">${icon('list',15)} ${s.notes}</div>`:''}`;
-    body += `<div class="section-title"><span class="bar"></span>مستويات التجويد</div>
-    ${tjActiveHTML(s)}
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-outline" style="flex:1" onclick="window.goto('studentProfile',{id:'${s.id}',tab:'data',from:'${from}'${state.params.tjAll?'':",tjAll:1"}})">${icon('list',15)} مستويات التجويد</button>${tajCanEdit?`<button class="btn btn-outline" style="flex:1" onclick="window.goto('studentProfile',{id:'${s.id}',tab:'data',from:'${from}',tjAll:1,tjEdit:1})">${icon('pencil',15)} تعديل</button>`:''}</div>
+    body += `<div class="section-title" style="display:flex;align-items:center;justify-content:space-between"><span style="display:inline-flex;align-items:center;gap:8px"><span class="bar"></span>مستويات التجويد</span>${tajCanEdit?`<button class="td-btn${state.params.tjEdit?' solid':''}" style="width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%" aria-label="${state.params.tjEdit?'تم':'تعديل مستويات التجويد'}" title="${state.params.tjEdit?'تم':'تعديل'}" onclick="window.goto('studentProfile',{id:'${s.id}',tab:'data',from:'${from}'${state.params.tjEdit?'':",tjAll:1,tjEdit:1"}})">${icon(state.params.tjEdit?'check':'pencil',15)}</button>`:''}</div>
+    ${state.params.tjEdit && tajCanEdit ? '' : tjActiveHTML(s)}
     ${state.params.tjAll?`<div style="margin-top:10px">${tjLevelsListHTML(s, tajCanEdit && !!state.params.tjEdit, from)}</div>`:''}
     ${state.role==='student'?'':adjHtml}
     ${canEdit && canDo('editStudent')? `<button class="btn btn-outline" style="margin-top:14px" onclick="window.goto('adjustPointsForm',{id:'${s.id}',from:'${from}'})">${icon('star',15)} تعديل النقاط يدويًا</button>`:''}
@@ -9010,7 +9032,8 @@ function sigSupFor(bid){
   const me = {name:state.personName, sign:state.personSign};
   if(state.role==='supervisor' && (!bid || (state.branchIds||[]).includes(bid))) return me;
   const sups = (cache.supervisors||[]).filter(x=>bid && (x.branchIds||[]).includes(bid));
-  return sups.find(x=>x.sign) || sups[0] || (state.role==='supervisor' ? me : null);
+  const br = bid ? (cache.branches||[]).find(x=>x.id===bid) : null, main = br && br.mainSup ? (cache.supervisors||[]).find(x=>String(x.id).toLowerCase()===String(br.mainSup).toLowerCase()) : null;
+  return main || sups.find(x=>x.sign) || sups[0] || (state.role==='supervisor' ? me : null);
 }
 function sigAdm(){
   if(state.role==='admin') return {name:state.personName, sign:state.personSign};
@@ -9225,7 +9248,7 @@ async function supervisorProfileView(){
   const tjSum = k => { const i = tjInfo(k), o = [];
     if(i.mark!=null && i.mark!=='') o.push('العلامة '+tjMarkTxt(i), (TJX_RES[i.result]||['—'])[0]);
     if(i.certGot) o.push('<span class="tj-cert">'+icon('award',13,2)+' استلم الشهادة'+(i.certDate?' '+i.certDate:'')+'</span>');
-    else if(tjv(k)===2 || i.result==='pass') o.push('لم يستلم الشهادة');
+    else if(tjv(k)===2 || (i.mark!=null && i.mark!=='' && i.result==='pass')) o.push('لم يستلم الشهادة');
     return o.join(' · '); };
   const goTj = o => `window.goto('supervisorProfile',${JSON.stringify({email, from, ...o}).replace(/"/g,"'")})`;
   const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v,l])=>`<button type="button" class="${String(v)===String(cur)?'active':''}" data-t="${v}" onclick="window.selectSeg('${id}',this)">${l}</button>`).join('')}</div>`;
@@ -9641,6 +9664,7 @@ function sdGroups(){
     ['المحتوى', [
       it(true,'book','المكتبة',"window.goto('libraryView')",'libraryView'),
       it(true,'scards','بطاقات السور',"window.goto('surahCards',{})",'surahCards'),
+      it(A || canQuiz() || (S && cache.branches.some(b=>b.type==='taj' && canEditBranch(b.id))),'forms','اختبارات التجويد',"window.goto('quizzesAll',{})",'quizzesAll'),
       it(true,'list','الخطط ومسارات الحفظ',"window.goto('plansHome')",'plansHome'),
       it(A,'crown','الشهادات',"window.goto('certHome')",'certHome'),
       it(true,'eye','الرؤية والأهداف',"window.goto('visionView')",'visionView'),
@@ -9668,7 +9692,7 @@ function sdGroups(){
 function sdBody(){
   const cur = state.view;
   return `<div class="sd-head" role="button" tabindex="0" aria-label="ملفي" onclick="window.sdClose(); window.goto('${state.role==='admin'?'accountAdmin':'accountSup'}')" onkeydown="if(event.key==='Enter')this.click()"><div class="sd-av">${state.personPhoto?`<img src="${state.personPhoto}" alt="">`:initials(state.personName||'?')}</div><div><b>${rpEsc(state.personName||'')}</b><small>${rpEsc(state.role==='admin'?roleName('admin'):roleName(state.supKind||'halaqa'))}</small></div><span class="sd-go">${icon('chevronL',16)}</span></div>
-  ${sdGroups().map(([t,l])=>`<div class="sd-g"><div class="sd-gt">${t}</div>${l.map(x=>`<button class="sd-i ${x.view && x.view===cur?'on':''}" onclick="window.sdClose(); ${x.js}">${x.ic==='bell'?BELL_SOLID:x.ic==='idcard'?icon('stu',17,1.7):icon(x.ic,17)}<span>${x.l}</span></button>`).join('')}</div>`).join('')}
+  ${sdGroups().map(([t,l])=>`<div class="sd-g"><div class="sd-gt">${t}</div>${l.map(x=>`<button class="sd-i ${x.view && x.view===cur?'on':''}" onclick="window.sdClose(); ${x.js}">${x.ic==='forms'?`<img src="${FORMS_ICON}" alt="" style="width:17px;height:17px;object-fit:contain">`:x.ic==='bell'?BELL_SOLID:x.ic==='idcard'?icon('stu',17,1.7):icon(x.ic,17)}<span>${x.l}</span></button>`).join('')}</div>`).join('')}
   <button class="sd-i sd-out" onclick="window.sdClose(); window.logoutAsk()">${icon('power',17)}<span>تسجيل الخروج</span></button>`;
 }
 function sdSideHTML(){ return (state.role==='admin'||state.role==='supervisor') ? `<aside class="sd-side" aria-label="القائمة">${sdBody()}</aside>` : ''; }
@@ -9767,7 +9791,7 @@ function staffCardAdmin(sup){
 function supTjCertBtns(email, k, st, i){
   const f = i && i.file, adm = state.role==='admin' && !!driveUrl();
   if(f) return `<div class="tc-btns" style="padding:0 4px 10px"><button class="td-btn solid" onclick="window.supTjCertView('${k}')">${icon('award',13,2)} عرض الشهادة</button>${adm?`<button class="td-btn" onclick="window.supTjCertPick('${email}','${k}')">تغيير</button>`:''}</div>`;
-  if(adm && (st===2 || (i && (i.certGot || i.result==='pass')))) return `<div class="tc-btns" style="padding:0 4px 10px"><button class="td-btn" onclick="window.supTjCertPick('${email}','${k}')">${icon('plus',13,2)} رفع الشهادة</button></div>`;
+  if(adm && (st===2 || (i && (i.certGot || (i.mark!=null && i.mark!=='' && i.result==='pass'))))) return `<div class="tc-btns" style="padding:0 4px 10px"><button class="td-btn" onclick="window.supTjCertPick('${email}','${k}')">${icon('plus',13,2)} رفع الشهادة</button></div>`;
   return '';
 }
 function supTjCertView(k){ const S = window.__svTj||{}, f = ((S.info||{})[k]||{}).file; if(f) tjdView({title:'شهادة '+tjxName(k)+' — '+(S.name||''), name:f.name, drive:f.drive}); }
@@ -10274,6 +10298,19 @@ const TJX_RES = {pass:['ناجح','green'], fail:['راسب','red'], retake:['إ
 // quizResults: {pub, sid, score, total, at} — بيكتبها سكربت الاختبارات أول ما الطالب يسلّم
 const canQuiz = () => state.role==='admin' || (state.role==='supervisor' && !!state.capabilities && state.capabilities.quizzes===true);
 let qzAt = 0;
+// ===== صفحة «اختبارات التجويد»: كل اختبارات جوجل فورم المعمولة، مقسومة جمعية/أوقاف/إجازة وبالمستويات =====
+async function quizzesAllView(){
+  if(state.role!=='admin' && state.role!=='supervisor') return subheader('اختبارات التجويد', homeRoute()) + `<div class="empty">لا تملك صلاحية</div>`;
+  await loadQuizzes(true);
+  const g = state.params.g || 'jam3ia', all = cache.quizzes||[];
+  const cnt = gg => all.filter(q=>caGrpOf(q.k)===gg).length;
+  const tabs = `<div class="seg" style="margin-bottom:12px">${CA_GRP.map(([k,l])=>`<button class="${g===k?'active':''}" onclick="window.goto('quizzesAll',{g:'${k}'})">${l} <small>(${cnt(k)})</small></button>`).join('')}</div>`;
+  const lv = TAJWEED_LEVELS.filter(l=>caGrpOf(l.key)===g);
+  const body = lv.map(l=>{ const L = qzOf(l.key);
+    return `<details class="ca-lv" ${L.length?'open':''}><summary><b>${rpEsc(tjxName(l.key))}</b><span style="display:flex;gap:8px;align-items:center"><span class="ca-n">${L.length}</span>${canQuiz()?`<button class="td-btn" onclick="event.preventDefault();window.goto('tjLevel',{k:'${l.key}',tab:'quiz'})">${icon('plus',12)} إضافة</button>`:''}</span></summary>
+      ${L.length ? qzSectionHTML(l.key, {noAdd:true}) : '<div class="row-sub" style="padding:8px 4px">ما في اختبارات لهالمستوى بعد</div>'}</details>`; }).join('');
+  return subheader('اختبارات التجويد', homeRoute()) + `<div class="row-sub" style="margin:4px 2px 10px">كل اختبارات جوجل فورم اللي انعملت (${all.length}) مع نتائجها. الإضافة من صفحة كل مستوى.</div>${tabs}${body}`;
+}
 async function loadQuizzes(force){
   if(!force && cache.quizzes && Date.now()-qzAt < 45000) return;
   qzAt = Date.now();
@@ -10307,8 +10344,8 @@ async function qzGo(qid){
   window.addEventListener('focus', function f(){ window.removeEventListener('focus', f); setTimeout(again, 4000); });
 }
 // قسم الاختبارات بصفحة المستوى
-function qzSectionHTML(k){
-  const L = qzOf(k), C = canQuiz(), staff = state.role==='admin' || state.role==='supervisor';
+function qzSectionHTML(k, opt){
+  opt = opt||{}; const L = qzOf(k), C = canQuiz() && !opt.noAdd, staff = state.role==='admin' || state.role==='supervisor';
   if(!L.length && !C) return '';
   if(state.role==='student'){ const me = findStudent(state.studentId); const h = me && ((me.tajweedLevels||{})[k]||0)>0 ? qzStuHTML(me,k) : ''; return h ? `<div class="section-title" style="margin-top:16px"><span class="bar"></span>اختبارات المستوى</div>${h}` : ''; }
   const studs = staff ? cache.students.filter(x=>((x.tajweedLevels||{})[k]||0)>0 && canSeeStu(x)) : [];
@@ -10316,7 +10353,8 @@ function qzSectionHTML(k){
     const st = !q.url ? (q.err ? `<span class="badge red">${rpEsc(q.err)}</span>` : `<span class="badge gold">بيتجهّز</span>`) : q.active===false ? `<span class="badge">موقوف</span>` : `<span class="badge green">جاهز</span>`;
     return `<div class="qz-card"><div class="qz-h"><div><b>${rpEsc(q.title||'اختبار')}</b>${q.main?' <span class="badge gold">امتحان المستوى</span>':''}<small>النجاح من ${Number(q.pass)||50}% · قدّموه ${res.length} من ${studs.length}${!q.url && !q.err?' · السكربت بيجهّزه خلال ٥ دقايق':''}</small></div>${st}</div>
       ${res.length ? `<details class="qz-res"><summary>النتائج (${res.length})</summary>${res.sort((a,b)=>qzPct(b.r)-qzPct(a.r)).map(({x,r})=>`<div class="row"><div><div class="row-title">${rpEsc(x.name)}</div><div class="row-sub">${fmtNum(r.score)}/${fmtNum(r.total)} (${qzPct(r)}%) · ${fmtDayAr(ymdLocal(new Date(qzMs(r))))}</div></div><span class="badge ${qzPass(q,r)?'green':'red'}">${qzPass(q,r)?'ناجح':'لم ينجح'}</span>${C?`<button class="td-btn" onclick="window.qzRetake('${q.id}','${x.id}')">سماح بالإعادة</button>`:''}</div>`).join('')}</details>` : ''}
-      ${C ? `<div class="qz-acts">${q.edit?`<a class="td-btn" href="${rpEsc(q.edit)}" target="_blank" rel="noopener">${icon('pencil',12)} الفورم</a>`:''}${q.url?`<a class="td-btn" href="${rpEsc(q.url.replace('STUDENT_ID','TEST').replace('STUDENT_NAME',''))}" target="_blank" rel="noopener">معاينة</a>`:''}<button class="td-btn" onclick="window.qzToggle('${q.id}')">${q.active===false?'تفعيل':'إيقاف'}</button><button class="td-btn" style="color:#B23A3A" onclick="window.qzDel('${q.id}')">${icon('trash',12)} حذف</button></div>` : ''}</div>`; };
+      ${canQuiz() ? `<div class="qz-acts">${q.edit?`<a class="td-btn" href="${rpEsc(q.edit)}" target="_blank" rel="noopener">${icon('pencil',12)} الفورم</a>`:''}${q.url?`<a class="td-btn" href="${rpEsc(q.url.replace('STUDENT_ID','TEST').replace('STUDENT_NAME',''))}" target="_blank" rel="noopener">معاينة</a>`:''}<button class="td-btn" onclick="window.qzToggle('${q.id}')">${q.active===false?'تفعيل':'إيقاف'}</button><button class="td-btn" style="color:#B23A3A" onclick="window.qzDel('${q.id}')">${icon('trash',12)} حذف</button></div>` : ''}</div>`; };
+  if(opt.noAdd) return L.map(card).join('');
   return `<div class="section-title" style="margin-top:16px"><span class="bar"></span>اختبارات المستوى</div>
   ${L.map(card).join('') || '<div class="row-sub" style="margin:4px">ما في اختبارات لهالمستوى بعد.</div>'}
   ${C ? `<details class="br-set" style="margin-top:10px" ${L.length?'':'open'}><summary>${icon('plus',15)} <b>إضافة اختبار (جوجل فورم)</b><small>الطالب بيحلّه وعلامته بتنزل هون لحالها</small></summary>
@@ -10368,12 +10406,16 @@ const tjxName = k => (TAJWEED_LEVELS.find(l=>l.key===k)||{}).label || tjName(k)[
 const tjMs = r => tsMillis(r.recordedAt) || 0;
 const tjLast = (s, k) => [...((cache.details[s.id]||{}).tajExams||[]).filter(r=>r.k===k), ...tjQzRecs(s,k)].sort((a,b)=>(b.date||'').localeCompare(a.date||'') || tjMs(b)-tjMs(a))[0] || null;
 const tjCert = (s, k) => { const c = (s.tajCerts||{})[k]; return c && c.got ? c : null; };
+// اختبار فعلي: إله علامة، أو من اختبار جوجل فورم
+const tjRealExam = r => !!r && (r.quiz || (r.mark!=null && r.mark!==''));
+const tjPassed = (s, k) => { const st = (s.tajweedLevels||{})[k]||0, r = tjLast(s,k); return st===2 || (tjRealExam(r) && r.result==='pass'); };
 const tjMarkTxt = r => r && r.mark!=null && r.mark!=='' ? fmtNum(r.mark)+'/'+fmtNum(r.outOf||100) : '';
 function tjSumLine(s, k){
   const r = tjLast(s,k), c = tjCert(s,k), st = (s.tajweedLevels||{})[k]||0, out = [];
-  if(r) out.push(tjMarkTxt(r) ? 'العلامة '+tjMarkTxt(r) : 'اختبار بدون علامة', (TJX_RES[r.result]||['—'])[0]);
+  if(tjRealExam(r)) out.push('العلامة '+tjMarkTxt(r), (TJX_RES[r.result]||['—'])[0]);
+  else if(r && st===2) out.push((TJX_RES[r.result]||['—'])[0]);
   if(c) out.push('<span class="tj-cert">'+icon('award',13,2)+' استلم الشهادة'+(c.date?' '+c.date:'')+'</span>');
-  else if(st===2 || (r && r.result==='pass')) out.push('لم يستلم الشهادة');
+  else if(tjPassed(s,k)) out.push('لم يستلم الشهادة');
   return out.join(' · ');
 }
 function tjLvEditorHTML(s, k, from){
@@ -10401,7 +10443,7 @@ const canCertUp = s => (canUpload() || (state.role==='supervisor' && !!state.cap
 function tjCertBtns(s, k){
   const f = tjCertFile(s,k), st = (s.tajweedLevels||{})[k]||0, r = tjLast(s,k);
   if(f) return `<div class="tc-btns"><button class="td-btn solid" onclick="event.stopPropagation();window.tjCertView('${s.id}','${k}')">${icon('award',13,2)} عرض الشهادة</button>${canCertUp(s)?`<button class="td-btn" onclick="event.stopPropagation();window.tjCertPick('${s.id}','${k}')">تغيير</button>`:''}</div>`;
-  if(canCertUp(s) && (st===2 || (r && r.result==='pass') || tjCert(s,k))) return `<div class="tc-btns"><button class="td-btn" onclick="event.stopPropagation();window.tjCertPick('${s.id}','${k}')">${icon('plus',13,2)} رفع الشهادة</button></div>`;
+  if(canCertUp(s) && (tjPassed(s,k) || tjCert(s,k))) return `<div class="tc-btns"><button class="td-btn" onclick="event.stopPropagation();window.tjCertPick('${s.id}','${k}')">${icon('plus',13,2)} رفع الشهادة</button></div>`;
   return '';
 }
 function tjCertPick(sid, k){
@@ -10488,19 +10530,24 @@ async function tjLvSave(sid, k, from){
   const cert = pick('tl-cert')==='1'; let st = Number(pick('tl-st'))||0; if(cert) st = 2;
   const mark = val('tl-mark')==='' ? null : Number(val('tl-mark')), outOf = Number(val('tl-out'))||100, result = pick('tl-res')||'pass';
   if(mark!=null && (isNaN(mark) || mark<0 || mark>outOf)) return al.innerHTML = `<div class="alert error">العلامة يجب أن تكون بين 0 و${fmtNum(outOf)}</div>`;
+  // الشهادة المرفوعة (file) بتضل محفوظة — بنعدّل بس «استلم/ما استلم» وتاريخها
   const certRec = cert ? {got:true, date:val('tl-cdate')||todayStr()} : {got:false};
   try{
-    await updateDoc(doc(db,'students',sid), {['tajweedLevels.'+k]:st, ['tajCerts.'+k]:certRec});
-    s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:st}; s.tajCerts = {...(s.tajCerts||{}), [k]:certRec};
+    await updateDoc(doc(db,'students',sid), {['tajweedLevels.'+k]:st, ['tajCerts.'+k+'.got']:certRec.got, ['tajCerts.'+k+'.date']:certRec.date||null});
+    s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:st}; s.tajCerts = {...(s.tajCerts||{}), [k]:{...((s.tajCerts||{})[k]||{}), ...certRec}};
     const det = await ensureStudentDetail(sid), last = tjLast(s,k);
-    if(last && (last.mark!==mark || (last.outOf||100)!==outOf || last.result!==result)){
+    if(last && !last.quiz && last.id && mark==null && st!==2){
+      // مسح العلامة لمستوى لسا ما اجتازه: بينحذف سجل الاختبار عشان ما يضل «اختبار بدون علامة · ناجح»
+      await deleteDoc(doc(db,'students',sid,'tajExams',last.id)); det.tajExams = (det.tajExams||[]).filter(x=>x.id!==last.id);
+    } else if(last && last.quiz){ /* علامة اختبار الفورم ما بتتعدل من هون */ }
+    else if(last && (last.mark!==mark || (last.outOf||100)!==outOf || last.result!==result)){
       await updateDoc(doc(db,'students',sid,'tajExams',last.id), {mark, outOf, result}); Object.assign(last, {mark, outOf, result});
     } else if(!last && mark!=null){
       const rec = {k, result, mark, outOf, title:'', notes:'', date:todayStr(), by:state.personName||'', recordedAt:serverTimestamp()};
       const ref = await addDoc(collection(db,'students',sid,'tajExams'), rec); det.tajExams = [{...rec, id:ref.id}, ...(det.tajExams||[])];
     }
     auditLog('تحديث مستوى التجويد', s.name, tjxName(k)+' · '+TAJWEED_STATUS[st]+(mark!=null?' · '+mark+'/'+outOf:'')+(cert?' · استلم الشهادة':''));
-    goto('studentProfile',{id:sid, tab:'data', from});
+    goto('studentProfile',{id:sid, tab:'data', from, tjAll:1, tjEdit:1});
   }catch(e){ al.innerHTML = `<div class="alert error">تعذّر الحفظ: ${rpEsc(e.message)}</div>`; }
 }
 window.tjLvSave = tjLvSave;
@@ -10538,7 +10585,7 @@ async function tjxSave(sid, from){
     const ref = await addDoc(collection(db,'students',sid,'tajExams'), rec);
     const det = cache.details[sid]; if(det){ det.tajExams = [{...rec, id:ref.id}, ...(det.tajExams||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')); }
     if(result==='pass' && (document.getElementById('tjx-lv')||{}).checked && s && ((s.tajweedLevels||{})[k]||0)!==2){ await updateDoc(doc(db,'students',sid), {['tajweedLevels.'+k]:2}); s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:2}; }
-    if(s && (document.getElementById('tjx-cert')||{}).checked){ const c = {got:true, date:rec.date}; await updateDoc(doc(db,'students',sid), {['tajCerts.'+k]:c, ['tajweedLevels.'+k]:2}); s.tajCerts = {...(s.tajCerts||{}), [k]:c}; s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:2}; }
+    if(s && (document.getElementById('tjx-cert')||{}).checked){ const c = {...((s.tajCerts||{})[k]||{}), got:true, date:rec.date}; await updateDoc(doc(db,'students',sid), {['tajCerts.'+k+'.got']:true, ['tajCerts.'+k+'.date']:rec.date, ['tajweedLevels.'+k]:2}); s.tajCerts = {...(s.tajCerts||{}), [k]:c}; s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:2}; }
     auditLog('نتيجة اختبار تجويد', (s||{}).name, tjxName(k)+' · '+TJX_RES[result][0]+(mark!=null?' · '+mark+'/'+outOf:''));
     goto('studentProfile',{id:sid, tab:'tajweed', from});
   }catch(e){ al.innerHTML = `<div class="alert error">تعذّر الحفظ: ${rpEsc(e.message)}</div>`; }
