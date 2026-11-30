@@ -349,7 +349,7 @@ body.login-bg{background:radial-gradient(circle at 50% -10%, #359767 0%, var(--g
 .md-bar{height:6px;border-radius:9px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden}.md-bar i{display:block;height:100%;background:#0F7B3E;transition:width .3s}
 .gd-card{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;overflow:hidden}
 .gd-main{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gd-ic{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#D2A65B,#9A7420)}
+.gd-ic{width:46px!important;height:46px!important;border-radius:14px!important;flex-shrink:0;margin:0!important}
 .gd-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.gd-tx b{font-size:15px}.gd-tx small{font-size:12px;color:var(--muted);line-height:1.6}
 .gd-main i{color:var(--muted)}
 .gd-ed{display:flex;gap:6px;padding:0 14px 12px;justify-content:flex-end}.gd-ed button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:#0F7B3E;border:1px solid var(--border);border-radius:10px;padding:5px 12px;display:inline-flex;align-items:center;gap:5px}
@@ -363,6 +363,20 @@ body.login-bg{background:radial-gradient(circle at 50% -10%, #359767 0%, var(--g
 .hi-btn i{display:block;width:30px;height:30px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:transform .12s}
 .hi-btn:active i{transform:scale(.9)}
 [data-theme="dark"] .hi-btn{color:#5BC48A}
+.td-wa{display:flex;justify-content:flex-end;margin:2px 0 4px}
+.td-wa button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#fff;background:#1FA855;border-radius:999px;padding:7px 14px;-webkit-tap-highlight-color:transparent}
+.td-wa button svg{width:15px;height:15px}
+.td-wa button:active{transform:scale(.97)}
+.td-rep{direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif;color:#1F2A24}
+.tdr-hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #0F7B3E;padding-bottom:10px;margin-bottom:16px}
+.tdr-logos{display:flex;align-items:center;gap:10px}.tdr-logos img:first-child{height:62px}.tdr-logos img:last-child{height:40px}
+.tdr-meta{text-align:left;display:flex;flex-direction:column;gap:2px}.tdr-meta b{font-size:17px;color:#0B3F22}.tdr-meta span{font-size:13px;color:#5E6B62}
+.tdr-title{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:#0B3F22;margin:4px 0 14px}.tdr-title i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.tdr-title span{margin-inline-start:auto;background:var(--tc);color:#fff;border-radius:999px;font-size:14px;padding:2px 14px}
+.tdr-br{display:flex;align-items:baseline;gap:10px;margin:14px 0 6px}.tdr-br b{font-size:15.5px;color:#0F7B3E}.tdr-br small{font-size:12px;color:#5E6B62}
+.tdr-t{width:100%;border-collapse:collapse;font-size:13px}.tdr-t th{background:#0F7B3E;color:#fff;font-weight:700;padding:7px 8px;text-align:right}
+.tdr-t td{padding:7px 8px;border-bottom:1px solid #DDE5DF}.tdr-t tr:nth-child(even) td{background:#F5F8F6}.tdr-t td:first-child,.tdr-t th:first-child{text-align:center}
+.tdr-ft{margin-top:22px;padding-top:10px;border-top:1px solid #DDE5DF;font-size:12px;color:#5E6B62;text-align:center}
 </style>
 <style id="apple-skin">
 /* ===== Apple-style skin (appended override; app logic untouched) ===== */
@@ -4301,7 +4315,7 @@ function tajTodayHTML(tb, allBrs, bid){
   const repeat = studs.map(s=>({s, n:streak(s)})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n);
   const studying = studs.filter(s=>Object.values(s.tajweedLevels||{}).some(v=>v===1));
   const row = (s, sub) => `<div class="row"><div class="row-left" style="cursor:pointer" onclick="window.goto('studentProfile',{id:'${s.id}',tab:'tajweed',from:'${from}'})"><div class="avatar">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div><div><div class="row-title">${s.name}</div><div class="row-sub">${(multi?''+(brOf(s).name||'')+' · ':'')+sub}</div></div></div></div>`;
-  const sec = (key, title, color, n, body, open) => `<details class="td-sec" id="td-${key}" ${open?'open':''}><summary><span class="td-dot" style="background:${color}"></span><b>${title}</b><span class="td-n" style="background:${color}">${n}</span><span class="chevron">${icon('chevronL',14)}</span></summary><div class="list" style="margin-top:8px">${body||'<div class="row-sub" style="padding:10px">لا يوجد</div>'}</div></details>`;
+  const sec = (key, title, color, n, body, open, rep) => `<details class="td-sec" id="td-${key}" ${open?'open':''}><summary><span class="td-dot" style="background:${color}"></span><b>${title}</b><span class="td-n" style="background:${color}">${n}</span><span class="chevron">${icon('chevronL',14)}</span></summary>${tdRepBtn(key, title, color, rep)}<div class="list" style="margin-top:8px">${body||'<div class="row-sub" style="padding:10px">لا يوجد</div>'}</div></details>`;
   const sessions = tb.map(b=>{ const hol = holidayOn(b.id, today), isToday = !hol && new Date().getDay()===dayOn(b,'tajweed',today), cnt = studs.filter(s=>inBr(s,b.id)), done = cnt.filter(s=>((cache.details[s.id]||{}).tajweedAtt||[]).some(r=>r.date===today)).length, nx = nextSessionDate(b,'tajweed');
     return `<div class="td-ses" style="--bc:${colorOfBranch(b.id)}"><div><b>${b.name} <small style="display:inline">(تجويد)</small></b><small>${hol ? 'اليوم عطلة: '+rpEsc(hol.label)+' · الموعد القادم: '+fmtD(nx) : isToday ? 'اليوم يوم دوام · الحضور مسجّل لـ '+done+' من '+cnt.length : 'الموعد القادم: '+fmtD(nx)}</small></div>${canEditBranch(b.id) && canDo('tajweed') ? `<button class="td-btn" onclick="window.goto('branchAttendance',{id:'${b.id}',fresh:1,kind:'tajweed'})">${icon('check',14)} الحضور</button>` : ''}</div>`; }).join('');
   return subheader('نظرة اليوم', homeRoute()) + `
@@ -4315,10 +4329,10 @@ function tajTodayHTML(tb, allBrs, bid){
     <div onclick="window.tdJump('s')"><b>${studying.length}</b><span>يدرسون مستوى حاليًا</span></div>
   </div>
   <div class="td-sess">${sessions}</div>
-  ${repeat.length ? sec('r','غياب متكرر عن التجويد','#8E1B1B', repeat.length, repeat.map(x=>row(x.s, 'غاب '+x.n+' مواعيد متتالية')).join(''), true) : ''}
-  ${sec('a','غابوا عن آخر موعد تجويد','#B23A3A', absent.length, absent.map(x=>row(x.s, 'غياب '+fmtD(x.d))).join(''), absent.length>0)}
+  ${repeat.length ? sec('r','غياب متكرر عن التجويد','#8E1B1B', repeat.length, repeat.map(x=>row(x.s, 'غاب '+x.n+' مواعيد متتالية')).join(''), true, repeat.map(x=>({s:x.s, t:'غاب '+x.n+' مواعيد متتالية', taj:1}))) : ''}
+  ${sec('a','غابوا عن آخر موعد تجويد','#B23A3A', absent.length, absent.map(x=>row(x.s, 'غياب '+fmtD(x.d))).join(''), absent.length>0, absent.map(x=>({s:x.s, t:'غياب '+fmtD(x.d), taj:1})))}
   ${sec('p','حضروا آخر موعد','#2E9E5B', present.length, present.map(x=>row(x.s, x.d===today?'اليوم':fmtD(x.d))).join(''), false)}
-  ${unrec.length ? sec('u','حضور آخر موعد غير مسجّل','#8E8E93', unrec.length, unrec.map(x=>row(x.s, 'موعد '+fmtD(x.d)+' بدون تسجيل')).join(''), false) : ''}
+  ${unrec.length ? sec('u','حضور آخر موعد غير مسجّل','#8E8E93', unrec.length, unrec.map(x=>row(x.s, 'موعد '+fmtD(x.d)+' بدون تسجيل')).join(''), false, unrec.map(x=>({s:x.s, t:'موعد '+fmtD(x.d)+' بدون تسجيل'}))) : ''}
   ${sec('s','يدرسون مستوى تجويد حاليًا','#2F5B9A', studying.length, studying.map(s=>row(s, tajweedSummary(s.tajweedLevels))).join(''), false)}
   <button class="hr-btn" onclick="window.ptsGo('${tb[0].id}')"><span>${icon('trend',17)}</span><b>ترتيب طلاب التجويد بالنقاط</b><i>${icon('chevronL',14)}</i></button>`;
 }
@@ -4356,7 +4370,7 @@ async function todayView(){
   const lastW = s => { const L = anyW(s).map(r=>r.date).sort(); return L.length ? 'آخر ورد '+fmtD(L.pop()) : 'لا يوجد ورد مسجّل'; };
   const row = (s, sub, btn) => `<div class="row"><div class="row-left" style="cursor:pointer" onclick="window.goto('studentProfile',{id:'${s.id}',tab:'hifz',from:'${from}'})"><div class="avatar" style="${s.photo?'':''}">${s.photo?`<img src="${s.photo}" alt="">`:initials(s.name)}</div><div><div class="row-title">${s.name}</div><div class="row-sub">${sub}</div></div></div>${btn||''}</div>`;
   const recBtn = s => canHifzFor(s) ? `<button class="td-btn" onclick="window.goto('wirdForm',{id:'${s.id}',from:'${from}'})">${icon('plus',14)} ورد</button>` : '';
-  const sec = (key, title, color, n, body, open) => `<details class="td-sec" id="td-${key}" ${open?'open':''}><summary><span class="td-dot" style="background:${color}"></span><b>${title}</b><span class="td-n" style="background:${color}">${n}</span><span class="chevron">${icon('chevronL',14)}</span></summary><div class="list" style="margin-top:8px">${body || `<div class="empty" style="padding:16px">${icon('check',20)}<div style="margin-top:4px">لا أحد — ممتاز</div></div>`}</div></details>`;
+  const sec = (key, title, color, n, body, open, rep) => `<details class="td-sec" id="td-${key}" ${open?'open':''}><summary><span class="td-dot" style="background:${color}"></span><b>${title}</b><span class="td-n" style="background:${color}">${n}</span><span class="chevron">${icon('chevronL',14)}</span></summary>${tdRepBtn(key, title, color, rep)}<div class="list" style="margin-top:8px">${body || `<div class="empty" style="padding:16px">${icon('check',20)}<div style="margin-top:4px">لا أحد — ممتاز</div></div>`}</div></details>`;
   const multi = scope.length>1;
   const sessions = scope.map(b=>{ const hol = holidayOn(b.id, today), isToday = !hol && new Date().getDay()===dayOn(b,'attendance',today), cnt = cache.students.filter(s=>inBr(s,b.id)), done = cnt.filter(s=>((cache.details[s.id]||{}).attendance||[]).some(r=>r.date===today)).length, nx = nextSessionDate(b,'attendance');
     return `<div class="td-ses" style="--bc:${colorOfBranch(b.id)}"><div><b>${b.name}</b><small>${hol ? 'اليوم عطلة: '+rpEsc(hol.label)+' · الموعد القادم: '+fmtD(nx) : isToday ? `اليوم يوم دوام · الحضور مسجّل لـ ${done} من ${cnt.length}` : 'الموعد القادم: '+fmtD(nx)}</small></div>${isToday && canEditBranch(b.id) && canDo('attendance') ? `<button class="td-btn solid" onclick="window.goto('branchAttendance',{id:'${b.id}',fresh:1})">${done<cnt.length?'سجّل الحضور':'مراجعة'}</button>` : ''}</div>`; }).join('');
@@ -4374,15 +4388,54 @@ async function todayView(){
   </div>
   <div class="td-sess">${sessions}</div>
   <div class="td-links"><button onclick="window.goto('quickWird',{type:'hifz'})">${icon('book',15)} أوراد الحفظ هذا الأسبوع</button><button onclick="window.goto('quickWird',{type:'review'})">${icon('review',15)} أوراد المراجعة</button></div>
-  ${repeat.length ? sec('r','غياب متكرر','#8E1B1B', repeat.length, repeat.map(x=>row(x.s, (multi?''+getBranch(x.s.branchId).name+' · ':'')+'غاب '+x.n+' مواعيد متتالية', absWaBtn(x.s, x.n))).join(''), true) : ''}
-  ${sec('n','لم يسمّعوا هذا الأسبوع <small class="td-rng">('+(+ws.slice(8))+'/'+(+ws.slice(5,7))+' – '+(+addDaysStr(ws,6).slice(8))+'/'+(+addDaysStr(ws,6).slice(5,7))+')</small>','#E08A2E', notYet.length, notYet.map(s=>row(s, (multi?''+getBranch(s.branchId).name+' · ':'')+lastW(s), recBtn(s))).join(''), true)}
+  ${repeat.length ? sec('r','غياب متكرر','#8E1B1B', repeat.length, repeat.map(x=>row(x.s, (multi?''+getBranch(x.s.branchId).name+' · ':'')+'غاب '+x.n+' مواعيد متتالية', absWaBtn(x.s, x.n))).join(''), true, repeat.map(x=>({s:x.s, t:'غاب '+x.n+' مواعيد متتالية'}))) : ''}
+  ${sec('n','لم يسمّعوا هذا الأسبوع <small class="td-rng">('+(+ws.slice(8))+'/'+(+ws.slice(5,7))+' – '+(+addDaysStr(ws,6).slice(8))+'/'+(+addDaysStr(ws,6).slice(5,7))+')</small>','#E08A2E', notYet.length, notYet.map(s=>row(s, (multi?''+getBranch(s.branchId).name+' · ':'')+lastW(s), recBtn(s))).join(''), true, notYet.map(s=>({s, t:lastW(s)})))}
   ${sec('d','سمّعوا هذا الأسبوع','#2E9E5B', studs.length-notYet.length, studs.filter(s=>!notYet.includes(s)).map(s=>{ const w = anyW(s).filter(r=>r.date>=ws && r.date<=today); return row(s, (multi?''+getBranch(s.branchId).name+' · ':'')+w.length+' تسجيل · '+lastW(s)); }).join(''), false)}
-  ${sec('a','غابوا عن آخر موعد','#B23A3A', absent.length, absent.map(x=>row(x.s, (multi?''+getBranch(x.s.branchId).name+' · ':'')+'غياب '+fmtD(x.d), absOneBtn(x.s, x.d))).join(''), absent.length>0)}
-  ${unrec.length ? sec('u','حضور آخر موعد غير مسجّل','#8E8E93', unrec.length, unrec.map(x=>row(x.s, 'موعد '+fmtD(x.d)+' بدون تسجيل')).join(''), false) : ''}
-  ${sec('b','متأخرون عن خطة الحفظ','#C9A24B', behind.length, behind.map(x=>row(x.s, x.pp.t.short+' · متأخر '+fmtNum(-x.pp.diff)+' ص · ورد اليوم '+pagesTxt(x.pp.t.daily), recBtn(x.s))).join(''), false)}
-  ${sec('w','يحتاجون متابعة','#6C5CE7', watch.length, watch.map(w=>row(w.s, w.why.join(' · '))).join(''), false)}
+  ${sec('a','غابوا عن آخر موعد','#B23A3A', absent.length, absent.map(x=>row(x.s, (multi?''+getBranch(x.s.branchId).name+' · ':'')+'غياب '+fmtD(x.d), absOneBtn(x.s, x.d))).join(''), absent.length>0, absent.map(x=>({s:x.s, t:'غياب '+fmtD(x.d)})))}
+  ${unrec.length ? sec('u','حضور آخر موعد غير مسجّل','#8E8E93', unrec.length, unrec.map(x=>row(x.s, 'موعد '+fmtD(x.d)+' بدون تسجيل')).join(''), false, unrec.map(x=>({s:x.s, t:'موعد '+fmtD(x.d)+' بدون تسجيل'}))) : ''}
+  ${sec('b','متأخرون عن خطة الحفظ','#C9A24B', behind.length, behind.map(x=>row(x.s, x.pp.t.short+' · متأخر '+fmtNum(-x.pp.diff)+' ص · ورد اليوم '+pagesTxt(x.pp.t.daily), recBtn(x.s))).join(''), false, behind.map(x=>({s:x.s, t:'متأخر '+fmtNum(-x.pp.diff)+' صفحة عن خطته'})))}
+  ${sec('w','يحتاجون متابعة','#6C5CE7', watch.length, watch.map(w=>row(w.s, w.why.join(' · '))).join(''), false, watch.map(w=>({s:w.s, t:w.why.join('، ')})))}
   <button class="hr-btn" onclick="window.goto('hifzRank',{bid:'${bid}'})"><span>${icon('trend',17)}</span><b>ترتيب الطلاب حسب الحفظ</b><i>${icon('chevronL',14)}</i></button>`;
 }
+
+// ===== إرسال تقرير كل ملاحظة في «نظرة اليوم» إلى جروب المشرفين على واتساب =====
+let TD_REP = {};
+function tdRepBtn(key, title, color, rep){
+  if(!rep || !rep.length) return '';
+  TD_REP[key] = {title:String(title).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(), items:rep, color};
+  return `<div class="td-wa"><button style="--wc:${color}" onclick="window.tdSend('${key}', this)">${WA_SVG} إرسال تقرير PDF للمشرفين</button></div>`;
+}
+function tdRepSheet(R, groups, names, d){
+  const supsOf = n => { const b = cache.branches.find(z=>z.name===n); if(!b) return ''; return (cache.supervisors||[]).filter(v=>(v.branchIds||[]).includes(b.id)).map(v=>v.name).filter(Boolean).join('، '); };
+  return `<section class="rp-sheet td-rep" style="--tc:${R.color||'#0F7B3E'}">
+    <div class="tdr-hd"><div class="tdr-logos"><img src="${RP_WM_LOGO}" alt=""><img src="${RP_WORD_LOGO}" alt="شعبة الحفاظ"></div><div class="tdr-meta"><b>تقرير نظرة اليوم</b><span>${rpEsc(d)}</span></div></div>
+    <div class="tdr-title"><i></i>${rpEsc(R.title)}<span>${R.items.length}</span></div>
+    ${names.map(n=>{ const sp = supsOf(n); return `<div class="tdr-br"><b>شعبة ${rpEsc(n)}</b>${sp?`<small>المشرف: ${rpEsc(sp)}</small>`:''}</div>
+      <table class="tdr-t"><thead><tr><th style="width:9%">#</th><th style="width:41%">اسم الطالب</th><th>الملاحظة</th></tr></thead><tbody>${groups[n].map((x,k)=>`<tr><td>${k+1}</td><td>${rpEsc(x.s.name)}</td><td>${rpEsc(x.t||'')}</td></tr>`).join('')}</tbody></table>`; }).join('')}
+    <div class="tdr-ft">يرجى المتابعة والتواصل مع الأهل · ${rpEsc(state.personName||'')}</div>
+  </section>`;
+}
+async function tdSend(key, btn){
+  const R = TD_REP[key]; if(!R) return;
+  const brOf = x => { const b = getBranch(x.taj ? (x.s.tajBranchId || x.s.branchId) : x.s.branchId) || {}; return b.name || 'دون شعبة'; };
+  const groups = {}; R.items.forEach(x=>{ (groups[brOf(x)] = groups[brOf(x)] || []).push(x); });
+  const names = Object.keys(groups).sort((a,b)=>a.localeCompare(b,'ar'));
+  const today = todayStr(), d = AR_DAYS[new Date().getDay()]+' '+(+today.slice(8))+'/'+(+today.slice(5,7))+'/'+today.slice(0,4);
+  const text = '📋 '+R.title+' — '+d+'\nالعدد: '+R.items.length+'\nيرجى المتابعة والتواصل مع الأهل 🌿';
+  const old = btn ? btn.innerHTML : '';
+  try{
+    if(btn){ btn.disabled = true; btn.innerHTML = 'جارٍ تجهيز التقرير…'; }
+    const tmp = document.createElement('div'); tmp.innerHTML = tdRepSheet(R, groups, names, d); const sheet = tmp.firstElementChild;
+    const file = await rpMakePdf(sheet, ('تقرير-'+R.title+'-'+today).replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'-'));
+    if(btn){ btn.disabled = false; btn.innerHTML = old; }
+    try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text, title:file.name}); return; } }
+    catch(e){ if(e && e.name==='AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    navToast('نُزّل التقرير — أرفقه في جروب المشرفين');
+    setTimeout(()=>window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank'), 600);
+  }catch(e){ if(btn){ btn.disabled = false; btn.innerHTML = old; } alert('تعذّر تجهيز التقرير: '+e.message); }
+}
+window.tdSend = tdSend; window.__tdRepSheet = tdRepSheet;
 
 function tdJump(k){
   const el = document.getElementById('td-'+k); if(!el) return;
@@ -4583,9 +4636,9 @@ function ctMode(m){ certDraft.mode = m; if(m==='custom' && !(certDraft.boxes||[]
 Object.assign(window, {cxDown, cxUpd, cxCenter, cxDel, cxDup, cxAdd, cxBg, cxFont, ctMode});
 
 // ألوان أيقونات الأقسام
-const KH_COLORS = {mediaView:'#7A3FA8', dashView:'#1F5FA8', libraryView:'#A8732F', adminDirectory:'#2F7BD9', plansHome:'#14907C', adminBranches:'#6A55D8', achievementsHome:'#E0742B', adminPoints:'#D4A21F', certHome:'#A8385B', certDesigner:'#7A4FB0', supervisorsList:'#4E6175', financeView:'#3C8D2F', repHome:'#0F8AA8'};
+const KH_COLORS = {guidesView:'#1F7A8C', mediaView:'#7A3FA8', dashView:'#1F5FA8', libraryView:'#A8732F', adminDirectory:'#2F7BD9', plansHome:'#14907C', adminBranches:'#6A55D8', achievementsHome:'#E0742B', adminPoints:'#D4A21F', certHome:'#A8385B', certDesigner:'#7A4FB0', supervisorsList:'#4E6175', financeView:'#3C8D2F', repHome:'#0F8AA8'};
 const khCustom = () => { try{ const o = JSON.parse((cache.content||{}).kh_colors||'{}'); return (o && typeof o==='object') ? o : {}; }catch(e){ return {}; } };
-const KH_LABELS = [['dashView','لوحة المؤشرات'],['libraryView','المكتبة'],['plansHome','الخطط'],['achievementsHome','الإنجازات'],['adminDirectory','الطلاب'],['adminBranches','الشعب'],['adminPoints','النقاط'],['certHome','الشهادات'],['supervisorsList','المشرفون'],['financeView','المالية'],['repHome','تقارير المشرفين']];
+const KH_LABELS = [['guidesView','الأدلة'],['mediaView','الملف الإعلامي'],['dashView','لوحة المؤشرات'],['libraryView','المكتبة'],['plansHome','الخطط'],['achievementsHome','الإنجازات'],['adminDirectory','الطلاب'],['adminBranches','الشعب'],['adminPoints','النقاط'],['certHome','الشهادات'],['supervisorsList','المشرفون'],['financeView','المالية'],['repHome','تقارير المشرفين']];
 async function khSave(m){ const t = JSON.stringify(m); try{ await setDoc(doc(db,'siteContent','kh_colors'), {text:t}, {merge:true}); cache.content.kh_colors = t; render(); }catch(e){ alert('تعذّر الحفظ: '+e.message); } }
 window.khColorPick = (go, v) => { v = okHex(v); const m = khCustom(); if(v) m[go] = v; else delete m[go]; return khSave(m); };
 window.khColorReset = async () => { if(await uiConfirm('رجوع ألوان أيقونات الأقسام للألوان الأصلية؟')) khSave({}); };
@@ -7817,7 +7870,7 @@ async function studentProfileView(mode){
   // طالب شعبة التجويد (أو مشرف التجويد بيشوف طالب من شعبة تحفيظ): بيبيّن التجويد والبيانات بس
   const showH = state.role==='student' ? !tajOnly(s) : seeHifz(s);
   const STU = state.role==='student';
-  const tabs = STU ? [['hifz','حفظي','target'],['tajweed','التجويد','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','book'],['cards','بطاقات السور','scards']].filter(t=>t[0]!=='hifz' || showH) : [['data','البيانات'],['hifz','الحفظ'],['attendance','المواعيد'],['tajweed','التجويد'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance'].includes(t[0])));
+  const tabs = STU ? [['hifz','حفظي','target'],['tajweed','التجويد','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','book'],['cards','بطاقات السور','scards']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay') || showH) : [['data','البيانات'],['hifz','الحفظ'],['attendance','المواعيد'],['tajweed','التجويد'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay'].includes(t[0])));
   if(!tabs.some(t=>t[0]===tab)) tab = state.params.tab = STU ? tabs[0][0] : 'data';
   const stuHome = STU && tab==='hifz';
   const dash = showH ? studentDashboard(s, await ensureStudentDetail(s.id)) : '';
@@ -8414,7 +8467,7 @@ async function deleteAttRecord(sid, sub, date, from){
 }
 
 async function notificationsView(){
-  const list = !canPay() ? [] : (state.role==='supervisor' ? cache.students.filter(s=>canEditBranch(s.branchId)) : cache.students);
+  const list = (!canPay() ? [] : (state.role==='supervisor' ? cache.students.filter(s=>canEditBranch(s.branchId)) : cache.students)).filter(s=>!tajOnly(s));
   const unpaid = [];
   for(const s of list){
     const det = await ensureStudentDetail(s.id);
@@ -10856,8 +10909,11 @@ function mdPicked(inp){ const n = inp.files.length, t = document.getElementById(
 Object.assign(window, {mdPicked, mdUpOpen, mdMode, mdUpload, mdOpen, mdInfo, mdSave, mdDel});
 // ===== الأدلة: يرفعها المدير، ويرى كل مستخدم الدليل الخاص بدوره =====
 // المجموعة: guides/{id} {title, aud:[admin|halaqa|tajweed|musammi|learner], drive|url, name, size, order, date}
-const GD_AUD = () => [['admin', roleName('admin')], ['halaqa', roleName('halaqa')], ['tajweed', roleName('tajweed')], ['musammi', roleName('musammi')], ['learner', 'الطلاب وأولياء الأمور']];
-const gdMyAud = () => state.role==='admin' ? 'admin' : state.role==='supervisor' ? (state.supKind||'halaqa') : 'learner';
+const GD_AUD = () => [['admin', roleName('admin')], ['halaqa', roleName('halaqa')], ['tajweed', roleName('tajweed')], ['musammi', roleName('musammi')], ['stuHifz', 'طالب التحفيظ'], ['stuTaj', 'طالب التجويد'], ['parent', 'ولي الأمر']];
+// «learner» القديمة = كل الطلاب وأولياء الأمور
+const gdAudOf = g => { const a = g.aud||[]; return a.includes('learner') ? [...new Set([...a.filter(x=>x!=='learner'), 'stuHifz', 'stuTaj', 'parent'])] : a; };
+const gdMyAud = () => { if(state.role==='admin') return ['admin']; if(state.role==='supervisor') return [state.supKind||'halaqa']; if(state.isParent) return ['parent'];
+  const st = findStudent(state.studentId); if(!st) return ['stuHifz','stuTaj']; const r = []; if(!tajOnly(st)) r.push('stuHifz'); if(tajOnly(st) || st.tajBranchId) r.push('stuTaj'); return r; };
 const gdAccRoute = () => state.role==='admin' ? 'accountAdmin' : state.role==='supervisor' ? 'accountSup' : 'accountStd';
 async function gdLoad(force){
   if(cache.guides && !force) return cache.guides;
@@ -10865,10 +10921,10 @@ async function gdLoad(force){
   cache.guides = sn.docs.map(xdoc).sort((a,b)=>(a.order??99)-(b.order??99) || String(a.title||'').localeCompare(String(b.title||''),'ar'));
   return cache.guides;
 }
-const gdMine = L => state.role==='admin' ? L : L.filter(g=>(g.aud||[]).includes(gdMyAud()));
+const gdMine = L => { if(state.role==='admin') return L; const me = gdMyAud(); return L.filter(g=>gdAudOf(g).some(a=>me.includes(a))); };
 function gdCard(g){
-  const A = state.role==='admin', auds = GD_AUD().filter(([k])=>(g.aud||[]).includes(k)).map(([,l])=>l);
-  return `<div class="gd-card"><button class="gd-main" onclick="window.gdOpen('${g.id}')"><span class="gd-ic">${icon('book',22)}</span><span class="gd-tx"><b>${rpEsc(g.title||'دليل')}</b><small>${A ? (auds.length ? 'يظهر لـ: '+rpEsc(auds.join('، ')) : 'لا يظهر لأحد بعد') : (g.size ? 'PDF · '+tjfSize(g.size) : 'اضغط للقراءة')}</small></span><i>${icon('chevronL',15)}</i></button>
+  const A = state.role==='admin', auds = GD_AUD().filter(([k])=>gdAudOf(g).includes(k)).map(([,l])=>l);
+  return `<div class="gd-card"><button class="gd-main" onclick="window.gdOpen('${g.id}')">${khIcon('guidesView','book').replace('class="khana-icon"','class="khana-icon gd-ic"')}<span class="gd-tx"><b>${rpEsc(g.title||'دليل')}</b><small>${A ? (auds.length ? 'يظهر لـ: '+rpEsc(auds.join('، ')) : 'لا يظهر لأحد بعد') : (g.size ? 'PDF · '+tjfSize(g.size) : 'اضغط للقراءة')}</small></span><i>${icon('chevronL',15)}</i></button>
     ${A ? `<div class="gd-ed"><button onclick="window.gdMove('${g.id}',-1)" aria-label="تقديم">▲</button><button onclick="window.gdMove('${g.id}',1)" aria-label="تأخير">▼</button><button onclick="window.gdEdit('${g.id}')">${icon('pencil',14)} تعديل</button></div>` : ''}</div>`;
 }
 async function guidesView(){
@@ -10888,7 +10944,7 @@ function gdEdit(id){
   const g = id ? (cache.guides||[]).find(x=>x.id===id) || {} : {aud:[]};
   mdSheet(`<div class="md-hd"><b>${icon('book',16)} ${id?'تعديل الدليل':'إضافة دليل'}</b><button class="td-btn" aria-label="إغلاق" onclick="this.closest('.md-ov').remove()">✕</button></div>
     <div class="field"><label>العنوان</label><input id="gd-title" maxlength="80" value="${rpEsc(g.title||'')}" placeholder="مثلًا: دليل المشرف"></div>
-    <div class="field"><label>يظهر لـ</label><div class="gd-auds">${GD_AUD().map(([k,l])=>`<label class="gd-aud"><input type="checkbox" value="${k}" ${(g.aud||[]).includes(k)?'checked':''}><span>${rpEsc(l)}</span></label>`).join('')}</div></div>
+    <div class="field"><label>يظهر لـ</label><div class="gd-auds">${GD_AUD().map(([k,l])=>`<label class="gd-aud"><input type="checkbox" value="${k}" ${gdAudOf(g).includes(k)?'checked':''}><span>${rpEsc(l)}</span></label>`).join('')}</div></div>
     <div class="field"><label>${id?'استبدال الملف (اختياري)':'ملف الدليل (PDF)'}</label><label class="md-pick"><input id="gd-file" type="file" accept=".pdf,application/pdf" onchange="window.mdPicked(this)">${icon('book',20)}<span id="md-pick-t">اضغط لاختيار ملف PDF</span></label></div>
     ${g.drive || g.url ? `<div class="row-sub" style="margin:-4px 2px 8px">الملف الحالي: ${rpEsc(g.name||'رابط')}${g.size?' ('+tjfSize(g.size)+')':''}</div>` : ''}
     <div class="row-sub" style="margin:-2px 2px 10px">يُرفع إلى درايف الشعبة في مجلد «الأدلة». يُفضّل رفع نسخة PDF لأنها تُفتح على كل الأجهزة.</div>
