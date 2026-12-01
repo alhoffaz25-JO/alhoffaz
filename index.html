@@ -401,12 +401,12 @@ body.login-bg{background:radial-gradient(circle at 50% -10%, #359767 0%, var(--g
 .fn-quick button{all:unset;cursor:pointer;min-width:42px;text-align:center;padding:7px 10px;border-radius:10px;font-weight:800;font-size:14px;background:rgba(15,123,62,.08);color:#0F7B3E;border:1px solid rgba(15,123,62,.25);-webkit-tap-highlight-color:transparent}
 .fn-quick button:active{transform:scale(.95)}.fn-quick.minus button:not(.clr){background:rgba(178,58,58,.07);color:#B23A3A;border-color:rgba(178,58,58,.25)}.fn-quick span{min-width:40px}
 .fn-quick button.clr{background:none;color:var(--muted);border-color:var(--border);font-weight:700;font-size:12.5px}
-.hm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px}.hm-bar>span{font-size:12.5px;color:var(--muted);font-weight:600}.hm-sort button{font-size:12px!important;padding:6px 10px!important}
-.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.hm-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent}
-.hm-card:active{transform:scale(.98)}.hm-svg{width:100%;height:auto;display:block;border-radius:10px}
-.hm-card b{font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-card small{font-size:11.5px;color:var(--muted)}.hm-card small span{font-weight:800}
-.hm-rank{position:absolute;top:6px;right:8px;font-style:normal;font-size:20px;z-index:2}
+.hv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px}.hv-bar>span{font-size:12.5px;color:var(--muted);font-weight:600}.hv-sort button{font-size:12px!important;padding:6px 10px!important}
+.hv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hv-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent}
+.hv-card:active{transform:scale(.98)}.hv-svg{width:100%;height:auto;display:block;border-radius:10px}
+.hv-card b{font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-card small{font-size:11.5px;color:var(--muted)}.hv-card small span{font-weight:800}
+.hv-rank{position:absolute;top:6px;right:8px;font-style:normal;font-size:20px;z-index:2}
 .qs-cal{width:62%;max-width:260px;aspect-ratio:700/172;margin:6px auto 8px;background:var(--qc);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 [data-theme="dark"] .qs-cal{background:#E8EDEA}
 </style>
@@ -7547,7 +7547,7 @@ function heartMiniSVG(s, det, pre){
     if(v>=0.999) fill = PL.fullOf(i); else { const o = (v*100).toFixed(1); defs += `<linearGradient id="${pre}${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="${o}%" stop-color="${PL.partOf(i)}"/><stop offset="${o}%" stop-color="#FFFFFF"/></linearGradient>`; fill = `url(#${pre}${i})`; }
     cells += `<path d="${d}" fill="${fill}"/>`; });
   const full = f.filter(v=>v>=0.999).length, part = f.filter(v=>v>0&&v<0.999).length, pct = Math.round(f.reduce((a,v,i)=>a+v*SURAHS[i].ayat,0)/6236*100);
-  return {full, part, pct, color: PL.base, svg:`<svg viewBox="0 0 ${G.W} ${G.H}" class="hm-svg" aria-hidden="true"><defs>${defs}</defs><rect width="${G.W}" height="${G.H}" fill="#fff"/>${cells}<image href="${heartImgUrl()}" width="${G.W}" height="${G.H}" class="hc-img"/></svg>`};
+  return {full, part, pct, color: PL.base, svg:`<svg viewBox="0 0 ${G.W} ${G.H}" class="hv-svg" aria-hidden="true"><defs>${defs}</defs><rect width="${G.W}" height="${G.H}" fill="#fff"/>${cells}<image href="${heartImgUrl()}" width="${G.W}" height="${G.H}" class="hc-img"/></svg>`};
 }
 async function heartsView(){
   const back = homeRoute();
@@ -7562,9 +7562,9 @@ async function heartsView(){
   const tot = rows.reduce((a,r)=>a+r.full,0);
   return subheader('القلب السليم', back) + `
     ${brs.length>1 ? `<div class="lb-chips" style="margin-top:6px">${brs.map(b=>`<button class="${b.id===bid?'on':''}" style="--lc:${colorOfBranch(b.id)}" onclick="${go({bid:b.id})}">${rpEsc(b.name)}</button>`).join('')}</div>` : ''}
-    <div class="hm-bar"><span>${rows.length} طالب · ${tot} سورة محفوظة كاملة في الشعبة</span><div class="seg hm-sort"><button class="${sort==='pct'?'active':''}" onclick="${go({sort:'pct'})}">الأعلى حفظًا</button><button class="${sort==='name'?'active':''}" onclick="${go({sort:'name'})}">بالاسم</button></div></div>
-    ${rows.length ? `<div class="hm-grid">${rows.map((r,k)=>`<button class="hm-card" onclick="window.goto('studentProfile',{id:'${r.x.id}',tab:'heart'})">
-      ${sort==='pct' && k<3 && r.pct>0 ? `<i class="hm-rank">${['🥇','🥈','🥉'][k]}</i>` : ''}${r.svg}
+    <div class="hv-bar"><span>${rows.length} طالب · ${tot} سورة محفوظة كاملة في الشعبة</span><div class="seg hv-sort"><button class="${sort==='pct'?'active':''}" onclick="${go({sort:'pct'})}">الأعلى حفظًا</button><button class="${sort==='name'?'active':''}" onclick="${go({sort:'name'})}">بالاسم</button></div></div>
+    ${rows.length ? `<div class="hv-grid">${rows.map((r,k)=>`<button class="hv-card" onclick="window.goto('studentProfile',{id:'${r.x.id}',tab:'heart'})">
+      ${sort==='pct' && k<3 && r.pct>0 ? `<i class="hv-rank">${['🥇','🥈','🥉'][k]}</i>` : ''}${r.svg}
       <b>${rpEsc(r.x.name||'')}</b><small><span style="color:${r.color}">${r.full}</span> سورة · ${r.pct}٪</small></button>`).join('')}</div>` : `<div class="empty">لا يوجد طلاب حفظ في هذه الشعبة</div>`}
     ${qalbSalim(colorOfBranch(bid))}
     <div class="row-sub" style="text-align:center;margin:10px 0">اضغط قلب أي طالب لفتحه وتحميله أو طباعته</div>`;
