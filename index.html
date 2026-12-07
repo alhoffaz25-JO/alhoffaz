@@ -4063,6 +4063,10 @@ window.addEventListener('popstate', e=>{
   const st = e.state;
   if(!state.role) return;
   if(pres){ closePresent(); history.pushState(curEntry(),''); return; }
+  { // عارض ملف (درايف/دليل/صورة) أو القائمة مفتوحة: زر الرجوع بيسكّرها بدل ما يرجع الصفحة اللي تحتها
+    const sd = document.getElementById('sd-ov');
+    const ov = [...document.querySelectorAll('.tjd-ov, .md-ov, .hz-ov, .lb')].pop();
+    if(ov || sd){ if(ov) ov.remove(); else sdClose(); history.pushState(curEntry(),''); return; } }
   { const rp = document.getElementById('rp'); // تقرير أو كشف مفتوح: زر الرجوع بيسكّره بدل ما يطلع من الصفحة
     if(rp){ if(!rp.querySelector('.lcb-sh') || confirm('كلمات المرور لن تظهر مرة أخرى بعد الإغلاق — هل حفظتها أو أرسلتها؟')) closePrint(); history.pushState(curEntry(),''); return; } }
   if(st && st.exit){
@@ -5999,7 +6003,7 @@ function notifyToast(title, body){
   const old = document.querySelector('.ux-toast'); if(old) old.remove();
   const t = document.createElement('div'); t.className = 'ux-toast ux-ntf'; t.setAttribute('role','alert');
   t.innerHTML = `<b></b>${body?'<span></span>':''}`; t.querySelector('b').textContent = title; if(body) t.querySelector('span').textContent = body;
-  t.onclick = () => { t.remove(); goto(isStaffRole() ? 'pushSend' : 'inboxView', {}); };
+  t.onclick = () => { t.remove(); goto('inboxView', {}); };
   document.body.appendChild(t); setTimeout(()=>t.remove(), 7000);
 }
 async function pushReg(){
@@ -6039,6 +6043,23 @@ async function ibLoad(force){
 }
 const ibWhen = ms => { const d = new Date(ms), t = todayStr(), ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); const hm = d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}); return (ds===t ? 'اليوم' : ds===addDaysStr(t,-1) ? 'أمس' : dName(ds))+' · '+hm; };
 const ibItem = (m, full) => `<div class="ib-it${m.read===false?' new':''}"><div class="ib-h"><b>${rpEsc(m.title||'رسالة')}</b><small>${ibWhen(m.at)}</small></div><div class="ib-b${full?'':' clip'}">${rpEsc(m.body||'').replace(/\n/g,'<br>')}</div>${m.fromName?`<div class="ib-f">${rpEsc(m.fromName)}</div>`:''}</div>`;
+// رسائل الإدارة للمشرف والمسمّع: بطاقة بالرئيسية إذا في رسائل جديدة (أو الإشعارات مش مفعّلة)
+async function ibDel(id){
+  if(!await uiConfirm('حذف هذه الرسالة من صناديق كل من وصلتهم داخل الموقع؟\nالإشعار الذي ظهر على الجوالات لا يمكن سحبه.', 'حذف')) return;
+  try{ await pushCall({action:'del', id}); ibCache = null; auditLog('حذف إشعار', String(id), ''); navToast('حُذفت الرسالة ✓'); render(); }
+  catch(e){ alert('تعذّر الحذف: '+e.message); }
+}
+window.ibDel = ibDel;
+function pushRecvCard(){
+  if(!pushOK() || state.preview || state.role!=='supervisor') return '';
+  setTimeout(async()=>{ const el = document.getElementById('ib-rcard'); if(!el) return;
+    try{ const d = await ibLoad(), it = d.recv||[], nw = it.filter(x=>!x.read).length;
+      if(!it.length || (!nw && pushOn())) return;
+      el.innerHTML = `<div class="ib-top"><span class="ib-ic">${BELL_SOLID}</span><b>رسائل الإدارة</b><span class="ib-cnt">${nw?`<span class="ib-badge">${nw} جديدة</span>`:''}</span></div>${it.slice(0,2).map(m=>ibItem(m,false)).join('')}<button class="ib-all" onclick="window.goto('inboxView',{})">كل الرسائل (${it.length}) ${icon('chevronL',12)}</button>${pushOn()?'':`<button class="ib-en" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات لتصلك على جهازك</button>`}`;
+      el.style.display = '';
+    }catch(e){} }, 80);
+  return `<div class="ib-card" id="ib-rcard" style="display:none;margin-bottom:12px"></div>`;
+}
 function pushStuCard(){
   if(!pushOK() || state.preview) return '';
   setTimeout(async()=>{ const el = document.getElementById('ib-card'); if(!el) return;
@@ -6052,22 +6073,25 @@ function pushStuCard(){
     ${on ? '' : `<button class="ib-en" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات لتصلك الرسائل على جهازك</button>`}</div>`;
 }
 async function inboxView(){
-  const back = subheader(isStaffRole() ? 'الإشعارات المُرسلة' : 'رسائل الشعبة', isStaffRole() ? 'pushSend' : homeRoute());
+  const back = subheader(isStaffRole() ? 'الإشعارات' : 'رسائل الشعبة', isStaffRole() && pushCanSend() ? 'pushSend' : homeRoute());
   if(!pushOK()) return back + `<div class="empty">الإشعارات غير مفعّلة بعد</div>`;
   let d; try{ d = await ibLoad(true); }catch(e){ return back + `<div class="alert error">تعذّر تحميل الرسائل: ${rpEsc(e.message)}</div>`; }
   const it = d.items||[];
   if(!d.staff){ const un = it.filter(x=>!x.read).map(x=>x.id); if(un.length) pushCall({action:'read', ids:un}).then(()=>{ it.forEach(x=>x.read=true); }).catch(()=>{}); }
   const all = cache.allStudents || cache.students, sn = id => (all.find(s=>s.id===id)||{}).name || '—', bn = id => (cache.branches.find(b=>b.id===id)||{}).name || '—';
-  const tgt = m => m.type==='all' ? 'كل الطلاب' : m.type==='branch' ? 'شعبة: '+m.ids.map(bn).join('، ') : (m.ids.length>3 ? m.ids.slice(0,3).map(sn).join('، ')+' و'+(m.ids.length-3)+' آخرين' : m.ids.map(sn).join('، '));
+  const tgt = m => m.type==='staff' ? 'المشرفون: '+(m.ids.length>3 ? m.ids.slice(0,3).map(e=>((cache.supervisors||[]).find(x=>x.id===e)||{}).name||e).join('، ')+' و'+(m.ids.length-3)+' آخرين' : m.ids.map(e=>((cache.supervisors||[]).find(x=>x.id===e)||{}).name||e).join('، ')) : m.type==='all' ? 'كل الطلاب' : m.type==='branch' ? 'شعبة: '+m.ids.map(bn).join('، ') : (m.ids.length>3 ? m.ids.slice(0,3).map(sn).join('، ')+' و'+(m.ids.length-3)+' آخرين' : m.ids.map(sn).join('، '));
+  const rv = d.recv||[];
+  if(d.staff){ const un = rv.filter(x=>!x.read).map(x=>x.id); if(un.length) pushCall({action:'read', ids:un}).then(()=>{ rv.forEach(x=>x.read=true); ibCache = null; }).catch(()=>{}); }
+  const recvHTML = d.staff && (rv.length || !pushCanSend()) ? `<div class="section-title" style="margin-top:14px"><span class="bar"></span>الواردة من الإدارة</div><div class="ib-card">${rv.map(m=>ibItem(m,true)).join('') || '<div class="empty">لا توجد رسائل</div>'}</div>` : '';
   return back + (d.staff
-    ? (pushOn() ? '' : `<button class="ib-en" style="margin-top:12px" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات على جهازي (للتجربة)</button>`) + `<div class="list" style="margin-top:12px">${it.map(m=>`<div class="row" style="align-items:flex-start;display:block"><div class="ib-h"><b>${rpEsc(m.title)}</b><small>${ibWhen(m.at)}</small></div><div class="ib-b">${rpEsc(m.body).replace(/\n/g,'<br>')}</div><div class="row-sub" style="margin-top:6px">إلى: ${rpEsc(tgt(m))}${state.role==='admin' && m.fromName?' · من '+rpEsc(m.fromName):''}</div><div class="ib-st"><span>📲 وصلت لـ ${m.sent} جهاز</span>${m.failed?`<span style="color:#B23A3A">✕ ${m.failed} فشل</span>`:''}<span>👁 قرأها ${m.reads}</span></div></div>`).join('') || '<div class="empty">لم تُرسل إشعارات بعد</div>'}</div>`
+    ? (pushOn() ? '' : `<button class="ib-en" style="margin-top:12px" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات على جهازي</button>`) + recvHTML + (!pushCanSend() ? '' : `<div class="section-title" style="margin-top:14px"><span class="bar"></span>المُرسلة</div>`) + (!pushCanSend() ? '' : `<div class="list" style="margin-top:12px">${it.map(m=>`<div class="row" style="align-items:flex-start;display:block"><div class="ib-h"><b>${rpEsc(m.title)}</b><small>${ibWhen(m.at)}</small></div><div class="ib-b">${rpEsc(m.body).replace(/\n/g,'<br>')}</div><div class="row-sub" style="margin-top:6px">إلى: ${rpEsc(tgt(m))}${state.role==='admin' && m.fromName?' · من '+rpEsc(m.fromName):''}</div><div class="ib-st"><span>📲 وصلت لـ ${m.sent} جهاز</span>${m.failed?`<span style="color:#B23A3A">✕ ${m.failed} فشل</span>`:''}<span>👁 قرأها ${m.reads}</span><button class="ib-del" onclick="window.ibDel(${m.id})">${icon('trash',13)} حذف</button></div></div>`).join('') || '<div class="empty">لم تُرسل إشعارات بعد</div>'}</div>`)
     : (pushOn() ? '' : `<button class="ib-en" style="margin-top:12px" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات لتصلك الرسائل على جهازك</button>`) + `<div class="ib-card" style="margin-top:12px">${it.map(m=>ibItem(m,true)).join('') || '<div class="empty">لا توجد رسائل</div>'}</div>`);
 }
 const isStaffRole = () => state.role==='admin' || state.role==='supervisor';
 
 /* إرسال إشعار */
 let psD = null;
-function psDraft(){ if(!psD) psD = {type:'student', sids:[], bids:[], title:'شعبة الحفاظ', body:'', q:''}; return psD; }
+function psDraft(){ if(!psD) psD = {type:'student', sids:[], bids:[], ems:[], img:true, title:'شعبة الحفاظ', body:'', q:''}; return psD; }
 let psStats = null;
 async function pushSendView(){
   const A = state.role==='admin', P = state.params||{}, D = psDraft();
@@ -6085,8 +6109,11 @@ async function pushSendView(){
   const studs = cache.students.filter(s=>canSeeStu(s) && s.status!=='left' && (!D.q || s.name.includes(D.q))).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
   if(!psStats) setTimeout(async()=>{ try{ psStats = (await pushCall({action:'stats'})).bySid||{}; }catch(e){ psStats = {}; } if(state.view==='pushSend') render(); }, 30);
   const has = id => psStats && psStats[id] ? `<span class="ps-dev" title="مفعّل على ${psStats[id]} جهاز">🔔</span>` : '';
-  const types = [['student','طلاب محدّدون'],['branch','شعبة'], ...(A?[['all','كل الطلاب']]:[])];
-  const picked = D.type==='student' ? D.sids.length : D.type==='branch' ? D.bids.length : 1;
+  const types = [['student','طلاب محدّدون'],['branch','شعبة'], ...(A?[['all','كل الطلاب'],['staff','المشرفون']]:[])];
+  if(A && D.type==='staff' && !(cache.supervisors||[]).length && !psSupLoading){ psSupLoading = true; loadSupervisors().catch(()=>{}).then(()=>{ psSupLoading = false; if(state.view==='pushSend') render(); }); }
+  const staffL = (cache.supervisors||[]).filter(sv=>sv && sv.id).sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),'ar'));
+  const grpE = k => staffL.filter(sv=>k==='musammi' ? supKind(sv)==='musammi' : supKind(sv)!=='musammi').map(sv=>sv.id);
+  const picked = D.type==='student' ? D.sids.length : D.type==='branch' ? D.bids.length : D.type==='staff' ? D.ems.length : 1;
   const devCnt = psStats ? Object.keys(psStats).length : null;
   return back + setup + `
   <div class="field" style="margin-top:12px"><label>إلى</label><div class="seg">${types.map(([k,l])=>`<button class="${D.type===k?'active':''}" onclick="window.psSet('type','${k}')">${l}</button>`).join('')}</div></div>
@@ -6094,16 +6121,23 @@ async function pushSendView(){
     <div class="ps-list" id="ps-list">${studs.map(s=>`<label class="ps-row"><input type="checkbox" ${D.sids.includes(s.id)?'checked':''} onchange="window.psTog('sids','${s.id}',this.checked)"><span>${rpEsc(s.name)}<small>${rpEsc(getBranch(s.branchId).name)}</small></span>${has(s.id)}</label>`).join('') || '<div class="empty">لا يوجد طلاب</div>'}</div>
     <div class="row-sub" id="ps-cnt" style="margin:4px 2px 0">${psCntTxt()}</div>`
   : D.type==='branch' ? `<div class="ps-chips">${brs.map(b=>`<button class="${D.bids.includes(b.id)?'on':''}" style="--bc:${colorOfBranch(b.id)}" onclick="window.psTog('bids','${b.id}',${!D.bids.includes(b.id)})">${rpEsc(b.name)}</button>`).join('')}</div>`
+  : D.type==='staff' ? `<div class="ps-chips">${[['sup','كل المشرفين'],['musammi','كل المسمّعين']].map(([k,l])=>{ const g = grpE(k), on = g.length && g.every(e=>D.ems.includes(e)); return `<button class="${on?'on':''}" style="--bc:${k==='musammi'?'#4A6FA5':'#0F7B3E'}" onclick="window.psGrp('${k}',${!on})">${l} (${g.length})</button>`; }).join('')}</div>
+    <div class="ps-list" id="ps-list">${staffL.map(sv=>`<label class="ps-row"><input type="checkbox" ${D.ems.includes(sv.id)?'checked':''} onchange="window.psTog('ems','${rpEsc(sv.id)}',this.checked)"><span>${rpEsc(sv.name||sv.id)}<small>${rpEsc(roleName(supKind(sv)))}${(sv.branchIds||[]).length?' · '+rpEsc((sv.branchIds||[]).map(id=>getBranch(id).name).join('، ')):''}</small></span></label>`).join('') || `<div class="empty">${psSupLoading?'جارٍ التحميل…':'لا يوجد مشرفون'}</div>`}</div>
+    <div class="row-sub" id="ps-cnt" style="margin:4px 2px 0">${D.ems.length ? 'تم اختيار '+D.ems.length : 'اختر من ترسل له'}</div>`
   : `<div class="row-sub" style="margin:2px">تصل لكل الطلاب وأولياء الأمور الذين فعّلوا الإشعارات.</div>`}
   <div class="field" style="margin-top:12px"><label>العنوان</label><input id="ps-title" maxlength="80" value="${rpEsc(D.title)}" oninput="window.psDraft().title=this.value"></div>
   <div class="field"><label>نص الرسالة</label><textarea id="ps-body" rows="4" maxlength="600" placeholder="مثلًا: تذكير — الحلقة غدًا بعد العصر بإذن الله" oninput="window.psDraft().body=this.value">${rpEsc(D.body)}</textarea></div>
+  <div class="field"><label>صورة الإشعار</label><div class="seg">${[[1,'مع الشعار'],[0,'بدون صورة']].map(([k,l])=>`<button class="${(D.img!==false?1:0)===k?'active':''}" onclick="window.psSet('img',${k?'true':'false'})">${l}</button>`).join('')}</div></div>
   <button class="btn btn-primary" id="ps-send" ${picked?'':'disabled'} onclick="window.psSend()">${icon('send',16)} إرسال</button>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-outline" style="flex:1" onclick="window.psSend(true)">تجربة على جهازي</button><button class="btn btn-outline" style="flex:1" onclick="window.goto('inboxView',{})">المُرسلة</button></div>
   ${pushOn() ? `<div class="row-sub" style="margin:8px 2px 0">✓ الإشعارات مفعّلة على هذا الجهاز</div>` : `<button class="ib-en" style="margin-top:8px" onclick="window.pushEnable(this)">${icon('bell',16)} فعّل الإشعارات على جهازي</button>`}
   <div id="ps-res"></div>`;
 }
+let psSupLoading = false;
 function psSet(k, v){ psDraft()[k] = v; render(); }
-function psTog(k, id, on){ const D = psDraft(), a = D[k], i = a.indexOf(id); if(on && i<0) a.push(id); if(!on && i>=0) a.splice(i,1); if(k==='bids') return render(); const b = document.getElementById('ps-send'); if(b) b.disabled = !a.length; const c = document.getElementById('ps-cnt'); if(c) c.innerHTML = psCntTxt(); }
+function psGrp(k, on){ const D = psDraft(), L = (cache.supervisors||[]).filter(sv=>sv && sv.id && (k==='musammi' ? supKind(sv)==='musammi' : supKind(sv)!=='musammi')).map(sv=>sv.id);
+  L.forEach(e=>{ const i = D.ems.indexOf(e); if(on && i<0) D.ems.push(e); if(!on && i>=0) D.ems.splice(i,1); }); render(); }
+function psTog(k, id, on){ const D = psDraft(), a = D[k], i = a.indexOf(id); if(on && i<0) a.push(id); if(!on && i>=0) a.splice(i,1); if(k==='bids') return render(); const b = document.getElementById('ps-send'); if(b) b.disabled = !a.length; const c = document.getElementById('ps-cnt'); if(c) c.innerHTML = k==='ems' ? (a.length ? 'تم اختيار '+a.length : 'اختر من ترسل له') : psCntTxt(); }
 function psCntTxt(){ const n = psDraft().sids.length; return (n ? 'تم اختيار '+stuCnt(n)+' · <a href="#" onclick="window.psClear();return false">إلغاء الاختيار</a>' : 'اختر طالبًا أو أكثر') + (psStats ? ' · 🔔 = فعّل الإشعارات على جهازه' : ''); }
 let psQT = 0; function psQ(v){ psDraft().q = v; clearTimeout(psQT); psQT = setTimeout(()=>{ render(); setTimeout(()=>{ const i = document.querySelector('.search-box input'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } },20); }, 350); }
 function psClear(){ psDraft().sids = []; render(); }
@@ -6118,17 +6152,23 @@ async function psSend(test){
     try{ if(Notification.permission!=='granted'){ const p = await Notification.requestPermission(); if(p!=='granted') throw new Error('لم يتم السماح بالإشعارات من المتصفح'); } await pushReg(); }
     catch(e){ if(res) res.innerHTML = `<div class="alert error">تعذّر تسجيل جهازك: ${rpEsc(e.message)}</div>`; return; }
   }
-  const type = test ? 'me' : D.type, ids = type==='student' ? D.sids : type==='branch' ? D.bids : [];
+  const type = test ? 'me' : D.type, ids = type==='student' ? D.sids : type==='branch' ? D.bids : type==='staff' ? D.ems : [];
   if(!test && type!=='all' && !ids.length) return alert('اختر لمن ترسل');
   if(!test && type==='all' && !await uiConfirm('إرسال الإشعار لكل الطلاب؟')) return;
   if(btn) btn.disabled = true; if(res) res.innerHTML = `<div class="alert">جارٍ الإرسال…</div>`;
   try{
     const base = location.href.split('#')[0].split('?')[0];
-    const payload = {action:'send', type, ids, title:D.title.trim()||'شعبة الحفاظ', body:D.body.trim(), link:base, icon:new URL('assets/icon-192.png', base).href};
+    const payload = {action:'send', type, ids, title:D.title.trim()||'شعبة الحفاظ', body:D.body.trim(), link:base, icon:D.img!==false ? new URL('assets/notif-icon.png', base).href : ''};
     let j = await pushCall(payload);
     if(test && !j.devices){ try{ localStorage.removeItem(pushKey()); }catch(e){} await pushReg(); j = await pushCall(payload); }
     ibCache = null;
     if(test){ if(res) res.innerHTML = j.sent ? `<div class="alert success">${icon('check',15)} أُرسلت التجربة لجهازك — يجب أن يظهر الإشعار خلال ثوانٍ</div>` : `<div class="alert error">لم تصل التجربة${j.error ? ': '+rpEsc(j.error) : !j.devices ? ': لا يوجد جهاز مسجّل لحسابك في سكربت الإشعارات' : ''}</div>`; if(btn) btn.disabled = false; return; }
+    if(type==='staff'){
+      const nm = e => ((cache.supervisors||[]).find(x=>x.id===e)||{}).name || e, miss = ids.filter(e=>!(j.reachedEmails||[]).includes(e));
+      auditLog('إرسال إشعار', 'للمشرفين ('+ids.length+')', D.body.slice(0,60));
+      if(res) res.innerHTML = `<div class="alert success">${icon('check',15)} تم الإرسال — وصل لـ ${j.sent} جهاز${j.failed?` · فشل ${j.failed}`:''}. الرسالة محفوظة في «الإشعارات» عندهم.</div>${miss.length ? `<div class="alert" style="background:#FBF3DE;color:#8A6D1A;display:block">لم يفعّل الإشعارات بعد (${miss.length}): ${miss.slice(0,12).map(e=>rpEsc(nm(e))).join('، ')}${miss.length>12?'…':''}<div style="font-size:12px;opacity:.85;margin-top:2px">سيرونها عند فتح الموقع.</div></div>` : ''}${j.error?`<div class="alert error">${rpEsc(j.error)}</div>`:''}`;
+      D.body = ''; const tb = document.getElementById('ps-body'); if(tb) tb.value = ''; if(btn) btn.disabled = false; return;
+    }
     const all = cache.allStudents || cache.students;
     const tgtS = type==='student' ? ids : type==='branch' ? all.filter(s=>ids.includes(s.branchId) || ids.includes(s.tajBranchId)).map(s=>s.id) : all.filter(s=>s.status!=='left').map(s=>s.id);
     const miss = tgtS.filter(id=>!(j.reached||[]).includes(id)), sn = id => (all.find(s=>s.id===id)||{}).name||'';
@@ -6153,7 +6193,7 @@ async function pushSaveCfg(){
   }catch(e){ al.innerHTML = `<div class="alert error">تعذّر: ${rpEsc(e.message)}</div>`; }
 }
 window.psFor = sid => { psD = null; goto('pushSend',{sid}); };
-Object.assign(window, {notifyToast, pushEnable, psSet, psTog, psQ, psClear, psSend, pushSaveCfg, psDraft});
+Object.assign(window, {notifyToast, psGrp, pushEnable, psSet, psTog, psQ, psClear, psSend, pushSaveCfg, psDraft});
 
 
 /* ===== الشعب الأخرى: المشرف بيشوف تسميع طلاب الشعب الثانية (عرض فقط إلا بصلاحية) ===== */
@@ -7096,7 +7136,7 @@ async function homeContent(){
   const attGo = mbrAll.length===1 ? `window.goto('branchAttendance',{id:'${mbrAll[0].id}'${mbrAll[0].type==='taj'?",kind:'tajweed'":''}})` : `window.goto('adminBranches')`;
   const st = (k, n, l, warn) => `<div class="hm-st ${warn&&n?'warn':''}" onclick="event.stopPropagation();${state.editMode?'':`window.goto('todayView',{jump:'${k}'})`}"><b>${n}</b><span>${l}</span></div>`;
   const topOff = id => !!(hcf && hcf.includes('-'+id));
-  return `
+ return `${pushRecvCard()}
   ${topOff('_today') ? '' : `<div class="td-tile" style="${tdTileStyle()}" onclick="${state.editMode?'':"window.goto('todayView')"}"><div class="td-tile-ic">${icon('checksq',22)}</div><div style="flex:1"><b>${editable('today_title','عنوان نظرة اليوم')}</b><small>${!C4 ? (state.role==='supervisor' && !cache.branches.some(b=>b.type!=='taj' && canEditBranch(b.id)) ? 'حضور التجويد، الغياب، ومستويات الطلاب' : 'من سمّع، الغياب، والمتأخرون عن الخطة') : [C4.total-C4.done ? (C4.total-C4.done)+' لم يسمّعوا هذا الأسبوع' : 'الكل سمّع هذا الأسبوع ✓', C4.absent ? C4.absent+' غابوا آخر موعد' : '', C4.behind ? C4.behind+' متأخرون عن الخطة' : ''].filter(Boolean).join(' · ')}</small></div><span style="opacity:.85">${icon('chevronL',16)}</span></div>`}
   ${wpHomeCard()}
   ${fbHomeCard()}
@@ -13336,6 +13376,7 @@ html body .nav-toast.nt-btm{top:auto!important;bottom:calc(96px + env(safe-area-
 .bn-c.bn-lbl .nv-l{position:static;width:auto;height:auto;clip:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:60px;font-size:10px;font-weight:600;line-height:1.2}
 .bn-c.bn-lbl .navitem.active{transform:none;box-shadow:none}
 </style>
+<style>.ib-del{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #E7B4B4;color:#B23A3A;background:transparent;border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.ib-st{align-items:center}</style>
 <button class="to-top" id="to-top" aria-label="الصعود لأعلى" title="لأعلى" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>(function(){var b=document.getElementById('to-top'),t=0;function f(){t=0;b.classList.toggle('show',window.scrollY>500)}window.addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(f)},{passive:true});})();</script>
 </body>
