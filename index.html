@@ -2288,7 +2288,7 @@ function canEditContentPerm(){ return state.role==='admin' || (state.capabilitie
 function canAddAdmin(){ return state.role==='admin' && state.canAddAdmin!==false; }
 async function loadAdmins(){ try{ const snap = await getDocs(query(collection(db,'people'), where('role','==','admin'))); cache.admins = snap.docs.map(xdoc); }catch(e){ cache.admins = cache.admins || []; } }
 async function loadSupervisors(){ const snap = await getDocs(query(collection(db,'people'), where('role','==','supervisor'))); cache.supervisors = snap.docs.map(xdoc); }
-async function loadContent(){ const snap = await getDocs(collection(db,'siteContent')); cache.content = {}; snap.docs.forEach(d=>{ const t = d.data().text; cache.content[d.id] = (typeof t==='string' && /^(cert_|library_json$|holidays$|tracks_json$|role_names$|msg_tpl$|taj_json$|tj_colors$|rev_edits$|rev_colors$|drive_url$|points_cfg$|level_names$|nav_cfg$|home_cfg$|rep_forms$|kh_colors$|fin_cats$|stt_colors$|wk_remind$|push_cfg$)/.test(d.id)) ? t : xclean(t); }); trLoad(); try{ applyPtsCfg(); }catch(e){} try{ applyLevelNames(); }catch(e){} }
+async function loadContent(){ const snap = await getDocs(collection(db,'siteContent')); cache.content = {}; snap.docs.forEach(d=>{ const t = d.data().text; cache.content[d.id] = (typeof t==='string' && /^(cert_|crscert|courses_json$|library_json$|holidays$|tracks_json$|role_names$|msg_tpl$|taj_json$|tj_colors$|rev_edits$|rev_colors$|drive_url$|points_cfg$|level_names$|nav_cfg$|home_cfg$|rep_forms$|kh_colors$|fin_cats$|stt_colors$|wk_remind$|push_cfg$)/.test(d.id)) ? t : xclean(t); }); trLoad(); try{ applyPtsCfg(); }catch(e){} try{ applyLevelNames(); }catch(e){} }
 const _detailInflight = {};
 async function ensureStudentDetail(sid, force){
   if(!cache.quizzes) await loadQuizzes();
@@ -4756,7 +4756,8 @@ const CERT_DEF = {title:'شهادة إتمام حفظ', lead:'تشهد شعبة 
 function certTpl(bid){ const k = bid && cache.content['cert_tpl_'+bid] ? '_'+bid : ''; let c = {}; try{ c = JSON.parse(cache.content['cert_tpl'+k]||'{}')||{}; }catch(e){} const r = {...CERT_DEF, ...c}; const bg = cache.content['cert_bg'+k], fd = cache.content['cert_font'+k]; if(bg) r.bg = bg; if(fd) r.fontData = fd; return r; }
 const JUZ_NAMES = n => ['','الجزء الأول','الجزء الثاني','الجزء الثالث','الجزء الرابع','الجزء الخامس','الجزء السادس','الجزء السابع','الجزء الثامن','الجزء التاسع','الجزء العاشر','الجزء الحادي عشر','الجزء الثاني عشر','الجزء الثالث عشر','الجزء الرابع عشر','الجزء الخامس عشر','الجزء السادس عشر','الجزء السابع عشر','الجزء الثامن عشر','الجزء التاسع عشر','الجزء العشرين','الجزء الحادي والعشرين','الجزء الثاني والعشرين','الجزء الثالث والعشرين','الجزء الرابع والعشرين','الجزء الخامس والعشرين','الجزء السادس والعشرين','الجزء السابع والعشرين','الجزء الثامن والعشرين','الجزء التاسع والعشرين (تبارك)','الجزء الثلاثين (عمّ)'][n] || ('الجزء '+n);
 const CERT_STYLES = {gold:'ذهبي كلاسيكي', branch:'بلون الشعبة', green:'أخضر رسمي'};
-function certFill(txt, s, juz, date){ const h = hijriRaw(date); return String(txt||'').replace(/\{الاسم\}/g, s.name).replace(/\{رقم_الجزء\}/g, String(juz)).replace(/\{الجزء\}/g, JUZ_NAMES(juz)).replace(/\{الشعبة\}/g, getBranch(s.branchId).name).replace(/\{التاريخ\}/g, (+date.slice(8))+'/'+(+date.slice(5,7))+'/'+date.slice(0,4)+' م').replace(/\{الهجري\}/g, h ? h.day+' '+h.name+' '+h.year+' هـ' : ''); }
+let certFillCourse = '';
+function certFill(txt, s, juz, date){ const h = hijriRaw(date); return String(txt||'').replace(/\{الدورة\}/g, certFillCourse).replace(/\{الاسم\}/g, s.name).replace(/\{رقم_الجزء\}/g, String(juz)).replace(/\{الجزء\}/g, JUZ_NAMES(juz)).replace(/\{الشعبة\}/g, getBranch(s.branchId).name).replace(/\{التاريخ\}/g, (+date.slice(8))+'/'+(+date.slice(5,7))+'/'+date.slice(0,4)+' م').replace(/\{الهجري\}/g, h ? h.day+' '+h.name+' '+h.year+' هـ' : ''); }
 function certSheet(c, s, juz, date, share){
   const col = c.style==='branch' ? brInk(s.branchId) : c.style==='green' ? '#0F6B3A' : '#9A7420';
   const esc = v => rpEsc(v);
@@ -4838,6 +4839,9 @@ function certShow(items, date, c){
 const CX_FONTS = ['Amiri','Aref Ruqaa','Reem Kufi','El Messiri','Cairo','Tajawal','Almarai','Noto Naskh Arabic','Scheherazade New','Markazi Text','Lateef','Changa','Lalezar','Rakkas','Marhey','Readex Pro','Noto Kufi Arabic','IBM Plex Sans Arabic'];
 const CX_CUSTOM = 'CertFont';
 const CX_PRESETS = [['{الاسم}','الاسم',{fs:46,font:'Aref Ruqaa',b:1}],['{الجزء}','الجزء',{fs:30,color:'#9A7420',b:1}],['{رقم_الجزء}','رقم الجزء',{fs:54,w:20,x:40,b:1}],['شعبة {الشعبة}','الشعبة',{fs:22}],['{التاريخ}','التاريخ',{fs:17,w:34}],['{الهجري}','الهجري',{fs:17,w:34}],[CERT_DEF.body,'نص الشهادة',{fs:20,w:80,x:10,lh:1.9}],['نص','نص حر',{fs:22}]];
+let crsCxCid = null;
+const CX_PRESETS_CRS = [['{الاسم}','الاسم',{fs:46,font:'Aref Ruqaa',b:1}],['{الدورة}','الدورة',{fs:30,color:'#9A7420',b:1}],['شعبة {الشعبة}','الشعبة',{fs:22}],['{التاريخ}','التاريخ',{fs:17,w:34}],['{الهجري}','الهجري',{fs:17,w:34}],['قد أتمّ بحمد الله دورة «{الدورة}» في شعبة الحفاظ.','نص الشهادة',{fs:20,w:80,x:10,lh:1.9}],['نص','نص حر',{fs:22}]];
+const cxPresets = () => crsCxCid ? CX_PRESETS_CRS : CX_PRESETS;
 const CX_DEF_BOXES = () => [
   {id:'b1', t:'{الاسم}', x:15, y:40, w:70, fs:46, font:'Aref Ruqaa', color:'#1C1F24', al:'center', b:1},
   {id:'b2', t:'{الجزء}', x:20, y:52, w:60, fs:30, font:'Amiri', color:'#9A7420', al:'center', b:1},
@@ -4863,9 +4867,9 @@ function cxEditor(c, demo){
   return `<div class="cx-top"><label class="td-btn solid">${icon('plus',14)} ${c.bg?'تغيير التصميم':'رفع التصميم'}<input type="file" accept="image/*" hidden onchange="window.cxBg(this)"></label><label class="td-btn">${icon('pencil',14)} ${c.fontData?'تغيير الخط الخاص':'رفع خط خاص'}<input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden onchange="window.cxFont(this)"></label></div>
   <div class="row-sub" style="margin:6px 2px 0">ارفع التصميم كصورة PNG أو JPG <b>بدون</b> النصوص المتغيّرة (الاسم، الجزء، التاريخ)، ثم ضع مربعات النصوص فوقه.</div>
   <div class="cx-stage" id="cx-stage" onpointerdown="window.cxDown(event)"><div class="cx-scale" id="cx-scale">${cxCanvas(c, demo, 30, todayStr(), true)}</div></div>
-  <div class="cx-add"><span>إضافة نص:</span>${CX_PRESETS.map((p,i)=>`<button class="td-btn" onclick="window.cxAdd(${i})">${p[1]}</button>`).join('')}</div>
+  <div class="cx-add"><span>إضافة نص:</span>${cxPresets().map((p,i)=>`<button class="td-btn" onclick="window.cxAdd(${i})">${p[1]}</button>`).join('')}</div>
   <div id="cx-panel">${cxPanel()}</div>
-  <button class="btn btn-primary" style="margin-top:14px" onclick="window.ctSave()">${icon('check',16)} حفظ التصميم</button>
+  <button class="btn btn-primary" style="margin-top:14px" onclick="window.${crsCxCid?'crsCxSave':'ctSave'}()">${icon('check',16)} حفظ التصميم</button>
   <div id="ct-alert"></div>`;
 }
 function cxPanel(){
@@ -4875,7 +4879,7 @@ function cxPanel(){
   const cols = ['#1C1F24','#FFFFFF','#9A7420','#C9A24B','#0F6B3A','#8C2F4B','#1F3A5F','#6B6B6B'];
   return `<div class="cx-panel">
     <div class="field"><label>النص</label><textarea oninput="window.cxUpd('t',this.value)" style="min-height:64px">${rpEsc(b.t)}</textarea></div>
-    <div class="row-sub" style="margin:-4px 2px 8px">رموز تُستبدل تلقائيًا: {الاسم} {الجزء} {رقم_الجزء} {الشعبة} {التاريخ} {الهجري}</div>
+    <div class="row-sub" style="margin:-4px 2px 8px">رموز تُستبدل تلقائيًا: ${crsCxCid ? '{الاسم} {الدورة} {الشعبة} {التاريخ} {الهجري}' : '{الاسم} {الجزء} {رقم_الجزء} {الشعبة} {التاريخ} {الهجري}'}</div>
     <div class="field"><label>الخط</label><select onchange="window.cxUpd('font',this.value)">${fonts.map(([v,l])=>`<option value="${v}" ${b.font===v?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>الحجم: <b id="cx-fsv">${b.fs}</b></label><input type="range" min="8" max="140" value="${b.fs}" oninput="document.getElementById('cx-fsv').textContent=this.value;window.cxUpd('fs',+this.value)" style="width:100%;accent-color:var(--green)"></div>
     <div class="field"><label>تباعد الأسطر: <b id="cx-lhv">${b.lh||1.5}</b></label><input type="range" min="1" max="2.6" step="0.1" value="${b.lh||1.5}" oninput="document.getElementById('cx-lhv').textContent=this.value;window.cxUpd('lh',+this.value)" style="width:100%;accent-color:var(--green)"></div>
@@ -4891,7 +4895,7 @@ function cxUpd(k, v, panel){ const b = cxBox(); if(!b) return; b[k] = v; cxRefre
 function cxCenter(){ const b = cxBox(); if(!b) return; b.x = +((100-b.w)/2).toFixed(2); b.al = 'center'; cxRefresh(1); }
 function cxDel(){ certDraft.boxes = certDraft.boxes.filter(x=>x.id!==cxSel); cxSel = null; cxRefresh(1); }
 function cxDup(){ const b = cxBox(); if(!b) return; const n = {...b, id:'b'+Date.now(), y:Math.min(95,b.y+6)}; certDraft.boxes.push(n); cxSel = n.id; cxRefresh(1); }
-function cxAdd(i){ const [t,,o] = CX_PRESETS[i]; const n = {id:'b'+Date.now(), t, x:20, y:45, w:60, fs:24, font:'Amiri', color:'#1C1F24', al:'center', b:0, ...o}; if(o.w && o.x===undefined) n.x = +((100-n.w)/2).toFixed(2); certDraft.boxes = [...(certDraft.boxes||[]), n]; cxSel = n.id; cxRefresh(1); }
+function cxAdd(i){ const [t,,o] = cxPresets()[i]; const n = {id:'b'+Date.now(), t, x:20, y:45, w:60, fs:24, font:'Amiri', color:'#1C1F24', al:'center', b:0, ...o}; if(o.w && o.x===undefined) n.x = +((100-n.w)/2).toFixed(2); certDraft.boxes = [...(certDraft.boxes||[]), n]; cxSel = n.id; cxRefresh(1); }
 function cxDown(e){
   const el = e.target.closest('.cx-box');
   if(!el){ if(cxSel){ cxSel = null; cxRefresh(1); } return; }
@@ -6199,6 +6203,7 @@ Object.assign(window, {notifyToast, psGrp, pushEnable, psSet, psTog, psQ, psClea
 /* ===== الشعب الأخرى: المشرف بيشوف تسميع طلاب الشعب الثانية (عرض فقط إلا بصلاحية) ===== */
 cache.otherByBr = cache.otherByBr || {};
 async function otherLoad(bid){
+  cache.otherByBr = cache.otherByBr || {};
   if(cache.otherByBr[bid]) return cache.otherByBr[bid];
   const snap = await getDocs(query(collection(db,'students'), where('branchId','==',bid)));
   const L = snap.docs.map(xdoc).filter(x=>!x.isStaff && x.status!=='left');
@@ -6293,6 +6298,7 @@ let certDraft = null, certDraftBid = null;
 const certDemo = bid => cache.students.find(s=>bid && s.branchId===bid) || cache.students[0] || {id:'x', name:'اسم الطالب', branchId:(cache.branches[0]||{}).id};
 async function ctClear(){ const b = certDraftBid; if(!b || !await uiConfirm('إعادة هذه الشعبة إلى التصميم الافتراضي؟')) return; try{ for(const k of ['cert_tpl','cert_bg','cert_font']){ await setDoc(doc(db,'siteContent',k+'_'+b), {text:''}, {merge:true}); cache.content[k+'_'+b] = ''; } certDraft = null; render(); }catch(e){ alert('تعذّر: '+e.message); } }
 function certDesigner(){
+  crsCxCid = null;
   if(state.role!=='admin') return subheader('تصميم الشهادة','certHome') + `<div class="empty">للمدير فقط</div>`;
   const dbid = state.params.bid||''; if(!certDraft || certDraftBid!==dbid){ certDraft = certTpl(dbid); certDraftBid = dbid; }
   const c = certDraft, demo = certDemo(dbid), own = dbid && cache.content['cert_tpl_'+dbid];
@@ -6599,6 +6605,11 @@ async function renderView(){
     case 'notificationsView': return await notificationsView();
     case 'pushSend': return await pushSendView();
     case 'zadView': return await zadView();
+    case 'coursesView': return await coursesView();
+    case 'courseView': return await courseView();
+    case 'crsLesson': return await crsLesson();
+    case 'courseEdit': return await courseEdit();
+    case 'crsCertDesign': return await crsCertDesign();
     case 'otherBranches': return await otherBranchesView();
     case 'inboxView': return await inboxView();
     case 'wirdForm': return wirdForm();
@@ -7622,7 +7633,7 @@ function adminBranches(){
       <div class="row" style="cursor:pointer" onclick="window.goto('branchDetail',{id:'${b.id}'})">
         <div class="row-left"><div class="avatar" style="background:${colorOfBranch(b.id)};color:#fff;overflow:hidden">${b.photo?`<img src="${b.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:icon('building',16)}</div><div class="row-title">${b.name}${b.private?` <span class="badge" style="background:#EEF0F3;color:#5A6472">${icon('lock',11,2)} خاصة</span>`:''}</div></div>
         <div style="display:flex; align-items:center; gap:10px">
-          <span class="badge gold">${stuCnt(cache.students.filter(s=>inBr(s,b.id)).length)}</span>
+          <span class="badge gold">${(()=>{ const own = cache.students.filter(s=>inBr(s,b.id)); if(!canEditBranch(b.id) && b.type!=='taj' && canOtherView()){ const o = (cache.otherByBr||{})[b.id]; if(!o) return 'عرض'; return stuCnt(new Set([...own, ...o].map(x=>x.id)).size); } return stuCnt(own.length); })()}</span>
           ${canBrOrder() && list.length>1 ? `<span class="br-mv"><button onclick="event.stopPropagation();window.brMove('${b.id}',-1)" aria-label="لفوق">▲</button><button onclick="event.stopPropagation();window.brMove('${b.id}',1)" aria-label="لتحت">▼</button></span>`:''}
           ${state.role==='admin'? `<span onclick="event.stopPropagation();window.deleteBranch('${b.id}')" style="color:#B23A3A;cursor:pointer">${icon('trash',15)}</span>`:''}
           <div class="chevron">${icon('chevronL',14)}</div>
@@ -8206,8 +8217,14 @@ Object.assign(window,{brAddOpen,brAddFilter,brAddToggle,brAddGo,brAddClose});
 
 function branchDetail(){
   const b = getBranch(state.params.id);
-  const students = cache.students.filter(s=>inBr(s, state.params.id));
+  let students = cache.students.filter(s=>inBr(s, state.params.id));
   const editable = canEditBranch(b.id), tj = b.type==='taj';
+  // شعبة مش إله والمشرف معه «تسميع الشعب الأخرى»: نجيب كل طلابها مش بس اللي معه بشعبة التجويد
+  if(!editable && !tj && canOtherView()){
+    const oth = (cache.otherByBr||{})[b.id];
+    if(oth) oth.forEach(x=>{ if(!students.some(y=>y.id===x.id)) students.push(x); });
+    else otherLoad(b.id).then(()=>{ if(state.view==='branchDetail' && state.params.id===b.id) render(); }).catch(()=>{});
+  }
   if(state.role==='admin' && !cache.supervisors) loadSupervisors().then(()=>{ if(state.view==='branchDetail') render(); }).catch(()=>{});
   return subheader(''+b.name, 'adminBranches') + brSaveBar(b) +
   (!editable && state.role==='supervisor' ? `<div class="alert" style="background:#EFEFEF;color:#888;margin-top:14px">${icon('eye',14)} عرض فقط — لا تملك صلاحية تعديل هذه الشعبة</div>` : '') + `
@@ -8427,6 +8444,7 @@ async function payView(){
   const lateTxt = x => x.late.length ? (x.late.length===1 ? 'شهر '+mShort(x.late[0]) : x.late.length+' أشهر: '+(x.late.length>4 ? x.late.slice(0,3).map(mShort).join('، ')+' و'+(x.late.length-3)+' غيرها' : x.late.map(mShort).join('، '))) : '';
   return subheader('المالية والدفع', back) + finTabs('payView') + `
   ${brs.length>1 ? `<div class="lb-chips" style="margin-top:6px"><button class="${!P.bid?'on':''}" onclick="${go({bid:''})}">كل الشعب</button>${brs.map(b=>`<button class="${b.id===P.bid?'on':''}" style="--lc:${colorOfBranch(b.id)}" onclick="${go({bid:b.id})}">${rpEsc(b.name)}</button>`).join('')}</div>` : ''}
+  ${payPerHTML(brs)}
   <div class="pv-acts"><button class="td-btn solid" onclick="window.payRepPdf()">${icon('repdoc',15)} تقرير بالأشهر (PDF / طباعة)</button><button class="td-btn" onclick="window.payRepXlsx()">${icon('gXls',15)} Excel</button></div>
   <div class="pv-kpi">
     <div class="stat-card"><small>تحصيل ${mShort(cur)}</small><b>${D(curGot)}</b><span>من ${D(curExp)} · ${pct(curGot,curExp)}٪</span><i class="pv-bar"><em style="width:${pct(curGot,curExp)}%"></em></i></div>
@@ -8451,9 +8469,18 @@ async function payView(){
   </div>`;
 }
 // ===== تقرير الدفع بالأشهر: لكل طالب ما دفعه في كل شهر، ومجموع المدفوع والمتبقي =====
-function payRepData(bid){
+// فترة التقرير: كل الأشهر · سنة · أو من شهر إلى شهر (بتنحفظ لحد ما تتغير)
+let payPer = {mode:'all', y:'', from:'', to:''};
+const payInPer = m => payPer.mode==='y' ? m.slice(0,4)===payPer.y : payPer.mode==='r' ? (!payPer.from || m>=payPer.from) && (!payPer.to || m<=payPer.to) : true;
+function payRestrict(st, keep){
+  const due = st.due.filter(keep), PO = st.paidOf;
+  const paid = due.reduce((a,m)=>a+Math.min(PO(m), PAY_PRICE),0);
+  return {...st, due, paid, total: due.reduce((a,m)=>a+PO(m),0), rem: Math.max(0, due.length*PAY_PRICE - paid), late: due.filter(m=>PO(m)<PAY_PRICE), full: due.filter(m=>PO(m)>=PAY_PRICE).length};
+}
+function payRepData(bid, keep){
   const b = getBranch(bid), cur = todayStr().slice(0,7);
-  const rows = (cache.students||[]).filter(x=>x.branchId===bid && !tajOnly(x) && stStatus(x)!=='left').map(s=>({s, ...payStat(s)})).sort((a,c)=>String(a.s.name).localeCompare(String(c.s.name),'ar'));
+  let rows = (cache.students||[]).filter(x=>x.branchId===bid && !tajOnly(x) && stStatus(x)!=='left').map(s=>({s, ...payStat(s)})).sort((a,c)=>String(a.s.name).localeCompare(String(c.s.name),'ar'));
+  if(keep) rows = rows.map(r=>payRestrict(r, keep)).filter(r=>r.due.length);
   const months = [...new Set(rows.flatMap(r=>r.due))].sort();
   const T = {exp: rows.reduce((a,r)=>a+r.due.length*PAY_PRICE,0), paid: rows.reduce((a,r)=>a+r.paid,0), rem: rows.reduce((a,r)=>a+r.rem,0), late: rows.filter(r=>r.rem>0).length};
   T.pct = T.exp ? Math.round(T.paid/T.exp*100) : 0;
@@ -8466,7 +8493,7 @@ function paySheet(x){
   return `<div class="rp-sheet atr-sh pay-sh" style="--ac:${c}">
     <div class="atr-hd"><div><b>تقرير الدفع بالأشهر</b><span>${esc(x.b.name)}${x.months.length ? ' · '+stmtYears(x.months)+(new Set(x.months.map(z=>z.slice(0,4))).size===1 ? ' · من شهر '+x.months[0].slice(5,7)+' إلى شهر '+x.months[x.months.length-1].slice(5,7) : '') : ''}</span></div><div class="atr-hd-l"><img class="atr-wd" src="${LOGO_WORD}" alt="شعبة الحفاظ"><img class="atr-em" src="${LOGO_EMBLEM}" alt=""></div></div>
     <div class="atr-k pr"><div><b>${x.rows.length}</b><span>طالب</span></div><div><b>${f(x.T.exp)}</b><span>المطلوب (د.أ)</span></div><div><b>${f(x.T.paid)}</b><span>المدفوع (د.أ)</span></div><div class="r"><b>${f(x.T.rem)}</b><span>المتبقي (د.أ)</span></div><div><b>${x.T.pct}%</b><span>نسبة التحصيل</span></div></div>
-    <table class="atr-t pr pay-t"><thead><tr><th>#</th><th>الطالب</th>${x.months.map(m=>`<th>${esc(stmtM(m, x.months))}</th>`).join('')}<th>أشهر مدفوعة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>
+    <table class="atr-t pr pay-t pay-fx"><colgroup><col style="width:4%"><col style="width:21%">${x.months.map(()=>`<col style="width:${(54/Math.max(1,x.months.length)).toFixed(2)}%">`).join('')}<col style="width:8%"><col style="width:6.5%"><col style="width:6.5%"></colgroup><thead><tr><th>#</th><th>الطالب</th>${x.months.map(m=>`<th>${esc(stmtM(m, x.months))}</th>`).join('')}<th>أشهر مدفوعة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>
     ${x.rows.map((r,i)=>`<tr><td>${p2(i+1)}</td><td><b>${esc(r.s.name)}</b></td>${x.months.map(m=>cell(r,m)).join('')}<td class="pc-mc">${r.full} من ${r.due.length}</td><td class="pc-sum">${f(r.total)}</td><td class="pc-rem ${r.rem?'':'z'}">${r.rem?f(r.rem):'✓'}</td></tr>`).join('') || `<tr><td colspan="${x.months.length+5}">لا يوجد طلاب</td></tr>`}
     <tr class="pc-foot"><td></td><td>المحصّل</td>${x.mTot.map(v=>`<td>${f(v)}</td>`).join('')}<td></td><td>${f(x.T.paid)}</td><td>${f(x.T.rem)}</td></tr>
     </tbody></table>
@@ -8475,10 +8502,15 @@ function paySheet(x){
 }
 async function payRepPdf(){
   const P = {bid:'', ...state.params}, ids = (P.bid ? [P.bid] : payBrs().map(b=>b.id)).filter(id=>canPayBr(id));
-  await loadAllDetails(); const D = ids.map(payRepData);
+  await loadAllDetails();
+  let D = [];
+  ids.forEach(id=>{ const base = payRepData(id, payPer.mode==='all' ? null : payInPer), ys = [...new Set(base.months.map(m=>m.slice(0,4)))];
+    if(ys.length>1) ys.forEach(y=>D.push(payRepData(id, m=>payInPer(m) && m.slice(0,4)===y))); else D.push(base); });
+  D = D.filter(x=>x.rows.length || ids.length===1);
+  if(!D.length) return alert('لا توجد أشهر دفع مطلوبة في هذه الفترة');
   closePrint();
-  const el = document.createElement('div'); el.id = 'rp'; el.dir = 'rtl'; el.dataset.per = ''; el.dataset.kind = 'pay'; el.dataset.fname = 'تقرير-الدفع-'+(P.bid?getBranch(P.bid).name:'كل-الشعب')+'-'+todayStr();
-  el.innerHTML = `<div class="rp-bar"><div class="rp-bar-t"><b>تقرير الدفع</b><span>${D.length} ${D.length===1?'شعبة':'شعب'} · بالأشهر</span></div><div class="rp-bar-b">
+  const el = document.createElement('div'); el.id = 'rp'; el.dir = 'rtl'; el.dataset.per = ''; el.dataset.kind = 'pay'; el.dataset.fname = 'تقرير-الدفع-'+(P.bid?getBranch(P.bid).name:'كل-الشعب')+'-'+payPerTag();
+  el.innerHTML = `<div class="rp-bar"><div class="rp-bar-t"><b>تقرير الدفع</b><span>${ids.length} ${ids.length===1?'شعبة':'شعب'} · ${payPerLbl()}</span></div><div class="rp-bar-b">
     <button class="rp-ib" title="طباعة" onclick="window.print()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg><small>طباعة</small></button>
     <button class="rp-ib" title="حفظ PDF" onclick="window.rpDownloadAll(this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><small>PDF</small></button>
     <span class="rp-sep"></span><button class="rp-ib x" title="إغلاق" onclick="window.closePrint()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
@@ -8488,7 +8520,7 @@ async function payRepPdf(){
 }
 async function payRepXlsx(){
   const P = {bid:'', ...state.params}, ids = (P.bid ? [P.bid] : payBrs().map(b=>b.id)).filter(id=>canPayBr(id));
-  await loadAllDetails(); const D = ids.map(payRepData), months = [...new Set(D.flatMap(x=>x.months))].sort(), mName = m => AR_MONTHS[+m.slice(5)-1]+' '+m.slice(0,4);
+  await loadAllDetails(); const D = ids.map(id=>payRepData(id, payPer.mode==='all' ? null : payInPer)), months = [...new Set(D.flatMap(x=>x.months))].sort(), mName = m => AR_MONTHS[+m.slice(5)-1]+' '+m.slice(0,4);
   const all = [], late = [];
   D.forEach(x=>x.rows.forEach(r=>{ const o = {'الطالب':r.s.name, 'الشعبة':x.b.name};
     months.forEach(m=>{ o[mName(m)] = r.due.includes(m) ? r.paidOf(m) : ''; });
@@ -8497,9 +8529,21 @@ async function payRepXlsx(){
   late.sort((a,b)=>b['المتبقي']-a['المتبقي']);
   const sh = {'الدفع بالأشهر':all, 'المتأخرون':late};
   if(D.length>1) sh['الشعب'] = D.map(x=>({'الشعبة':x.b.name, 'الطلاب':x.rows.length, 'المطلوب':x.T.exp, 'المدفوع':x.T.paid, 'المتبقي':x.T.rem, 'نسبة التحصيل %':x.T.pct, 'متأخرون':x.T.late}));
-  await downloadSheets('تقرير-الدفع-'+(P.bid?getBranch(P.bid).name:'كل-الشعب')+'-'+todayStr(), sh);
+  await downloadSheets('تقرير-الدفع-'+(P.bid?getBranch(P.bid).name:'كل-الشعب')+'-'+payPerTag(), sh);
 }
-Object.assign(window, {payRepPdf, payRepXlsx});
+const payPerTag = () => payPer.mode==='y' ? payPer.y : payPer.mode==='r' ? (payPer.from||'')+'_'+(payPer.to||'') : todayStr();
+const payPerLbl = () => payPer.mode==='y' ? 'سنة '+payPer.y : payPer.mode==='r' ? 'من '+(payPer.from?mShort(payPer.from)+' '+payPer.from.slice(0,4):'البداية')+' إلى '+(payPer.to?mShort(payPer.to)+' '+payPer.to.slice(0,4):'الآن') : 'كل الأشهر';
+function payPerSet(k, v){ payPer[k] = v; if(k==='mode' && v==='y' && !payPer.y) payPer.y = todayStr().slice(0,4); if(k==='mode' && v==='r' && !payPer.from){ payPer.from = todayStr().slice(0,4)+'-01'; payPer.to = todayStr().slice(0,7); } render(); }
+function payPerHTML(brs){
+  const ys = [...new Set((cache.students||[]).filter(x=>brs.some(b=>b.id===x.branchId)).flatMap(x=>payStat(x).due.map(m=>m.slice(0,4))))].sort().reverse();
+  if(!ys.includes(todayStr().slice(0,4))) ys.unshift(todayStr().slice(0,4));
+  return `<div class="pv-per"><div class="row-sub" style="font-weight:700;margin:0 2px 6px">فترة التقرير</div>
+    <div class="seg">${[['all','كل الأشهر'],['y','سنة'],['r','أشهر محددة']].map(([k,l])=>`<button class="${payPer.mode===k?'active':''}" onclick="window.payPerSet('mode','${k}')">${l}</button>`).join('')}</div>
+    ${payPer.mode==='y' ? `<select class="pv-sel" onchange="window.payPerSet('y',this.value)">${ys.map(y=>`<option value="${y}" ${payPer.y===y?'selected':''}>${y}</option>`).join('')}</select>` : ''}
+    ${payPer.mode==='r' ? `<div class="pv-rng"><label>من<input type="month" value="${payPer.from}" onchange="window.payPerSet('from',this.value)"></label><label>إلى<input type="month" value="${payPer.to}" onchange="window.payPerSet('to',this.value)"></label></div>` : ''}
+  </div>`;
+}
+Object.assign(window, {payRepPdf, payRepXlsx, payPerSet});
 // ===== مراسلة الأهالي: قائمة إرسال سريعة + تصدير لأدوات الإرسال الجماعي =====
 const BS = {links:{}, busy:false};
 const bsLS = (k, v) => { try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'{}'); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return {}; } };
@@ -9409,7 +9453,7 @@ async function studentProfileView(mode){
   // طالب شعبة التجويد (أو مشرف التجويد بيشوف طالب من شعبة تحفيظ): بيبيّن التجويد والبيانات بس
   const showH = state.role==='student' ? !tajOnly(s) : seeHifz(s);
   const STU = state.role==='student';
-  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
+  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad'],['courses','الدورات','cap']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
   if(!tabs.some(t=>t[0]===tab)) tab = state.params.tab = tabs[0][0];
   const stuHome = STU && tab==='hifz';
   const dash = showH ? studentDashboard(s, await ensureStudentDetail(s.id)) : '';
@@ -9427,7 +9471,7 @@ async function studentProfileView(mode){
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${editData}${state.role!=='student' && pushCanSend() && !isOtherStu(s) ? `<button class="sr-open" onclick="window.psFor('${s.id}')">${icon('bell',14)} إشعار</button>` : ''}${state.role!=='student' && !isOtherStu(s) && canSee('vReports') && (showH || canSeeTajOf(s)) ? `<button class="sr-open" onclick="window.stuRepMenu('${s.id}',${showH?1:0},${canSeeTajOf(s)?1:0})">${icon('chart',15)} التقارير</button>` : ''}</div>
   </div>
   ${(()=>{ const have = k => tabs.some(t=>t[0]===k), T = k => tabs.find(t=>t[0]===k);
-    const G = [['q', ['hifz','tajweed','heart']], ['f', ['data','attendance','pay']], ['l', ['library','cards','zad']]].map(g=>[g[0], g[1].filter(have)]).filter(g=>g[1].length);
+    const G = [['q', ['hifz','tajweed','heart']], ['f', ['data','attendance','pay']], ['l', ['library','courses','cards','zad']]].map(g=>[g[0], g[1].filter(have)]).filter(g=>g[1].length);
     const cur = G.find(g=>g[1].includes(tab)) || G[0], sk = g => 'stuSub_'+(STU?'':'m')+g[0];
     const pick = g => { let k = ''; try{ k = localStorage.getItem(sk(g))||''; }catch(e){} return g[1].includes(k) ? k : g[1][0]; };
     try{ localStorage.setItem(sk(cur), tab); }catch(e){}
@@ -9538,6 +9582,7 @@ async function studentProfileView(mode){
     if(tab==='heart') body += `<div style="margin-top:14px">${heartHTML(s, det)}</div>`;
     if(tab==='cards') body += `<div style="margin-top:14px">${scHTML()}</div>`;
     if(tab==='zad') body += `<div style="margin-top:14px">${zadHTML()}</div>`;
+    if(tab==='courses') body += `<div style="margin-top:4px">${await crsListHTML()}</div>`;
     if(tab==='library') body += `<div style="margin-top:12px">${(await libraryView()).replace(/^<div class="subheader">[\s\S]*?<\/h1><\/div>/,'')}</div>`;
   }
   return subheader(s.name, backTarget) + body;
@@ -11582,6 +11627,248 @@ function zadHTML(){
   const imgs = Array.from({length:k},(_,i)=>`<img class="zd-img" src="${ZAD_BASE}${n}-${i+1}.webp" alt="غريب ألفاظ سورة ${x.name} ${i+1}" loading="${i?'lazy':'eager'}" onerror="this.outerHTML='<div class=&quot;empty&quot; style=&quot;padding:30px 10px&quot;>تعذّر فتح الصفحة. تأكد من رفع مجلد <b>zad</b> بجانب index.html.</div>'">`).join('');
   return `<div class="sc-wrap"><div class="sc-title" aria-label="سورة ${x.name}"><span class="zd-sn zd-big">${zdName(n)}</span></div>${nav}<div class="zd-pages">${imgs}</div><div class="sc-shr"><button class="td-btn" onclick="window.zadShare(${n},this)">${SHARE_IC} مشاركة</button></div>${nav}</div>`;
 }
+/* ===== الدورات: دورة = عنوان وغلاف ووصف ودروس مرتّبة (فيديو/PDF/صوت/رابط) — تُخزّن في siteContent/courses_json، وتقدّم الطالب في courseProg ===== */
+let crsCache = null, crsDraft = null, crsProg = {}, crsProgSid = null;
+const canEditCrs = () => state.role==='admin' || (state.role==='supervisor' && (state.capabilities||{}).editContent===true);
+const crsBack = () => state.role==='student' ? "studentProfile',{tab:'courses'}" : homeRoute();
+async function crsLoad(force){
+  if(crsCache && !force) return crsCache;
+  let t = (cache.content||{}).courses_json;
+  try{ const d = await getDoc(doc(db,'siteContent','courses_json')); if(d.exists()) t = d.data().text; }catch(e){}
+  let a = []; try{ a = JSON.parse(t||'[]')||[]; }catch(e){}
+  crsCache = Array.isArray(a) ? a : []; return crsCache;
+}
+async function crsSaveAll(a){ const t = JSON.stringify(a); await setDoc(doc(db,'siteContent','courses_json'), {text:t}, {merge:true}); crsCache = a; cache.content.courses_json = t; }
+const crsVisible = c => { if(isStaffRole()) return true; if(c.hidden) return false; const b = c.brs||[]; if(!b.length) return true; const st = findStudent(state.studentId); return !!st && stuBrs(st).some(x=>b.includes(x)); };
+const crsType = u => /youtu\.?be/.test(u||'') ? 'video' : /drive\.google\.com\/file\/d\//.test(u||'') ? 'drive' : /\.(mp3|m4a|ogg|wav)(\?|$)/i.test(u||'') ? 'audio' : /\.pdf(\?|$)/i.test(u||'') ? 'pdf' : 'link';
+const crsTypeName = {video:'فيديو', drive:'ملف', audio:'صوت', pdf:'PDF', link:'رابط'};
+const ytIdOf = u => { const m = /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||''); return m ? m[1] : ''; };
+const drvIdOf = u => { const m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u||''); return m ? m[1] : ''; };
+const crsCover = (c, h) => { const id = drvIdOf(c.cover||''), src = id ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w800' : (c.cover||'');
+  return src ? `<div class="crs-cv" style="height:${h}px;background-image:url('${rpEsc(src)}')"></div>` : `<div class="crs-cv crs-cv0" style="height:${h}px;--cc:${rpEsc(c.color||'#0F7B3E')}">${icon('cap',Math.round(h*.38))}</div>`; };
+// تقدّم الطالب
+async function crsProgLoad(){
+  const sid = state.role==='student' ? state.studentId : null; if(!sid) return {};
+  if(crsProgSid===sid) return crsProg;
+  crsProg = {}; crsProgSid = sid;
+  try{ const sn = await getDocs(query(collection(db,'courseProg'), where('sid','==',sid))); sn.docs.forEach(d=>{ const x = d.data(); crsProg[x.cid] = x.done||[]; }); }catch(e){}
+  return crsProg;
+}
+async function crsMark(cid, lid, on){
+  const sid = state.studentId; if(!sid) return;
+  const done = new Set(crsProg[cid]||[]); on ? done.add(lid) : done.delete(lid); crsProg[cid] = [...done];
+  try{ await setDoc(doc(db,'courseProg', sid+'__'+cid), {sid, cid, done:[...done], at:serverTimestamp(), by:state.personEmail||''}); }
+  catch(e){ alert('تعذّر حفظ التقدّم: '+e.message); }
+}
+const crsPct = c => { const n = (c.lessons||[]).length, d = (crsProg[c.id]||[]).filter(id=>(c.lessons||[]).some(l=>l.id===id)).length; return n ? Math.round(d/n*100) : 0; };
+// قائمة الدورات
+async function crsListHTML(){
+  const all = (await crsLoad()).filter(crsVisible); if(state.role==='student') await crsProgLoad();
+  const add = canEditCrs() ? `<button class="btn btn-primary" style="margin-top:12px" onclick="window.goto('courseEdit',{cid:''})">${icon('plus',16)} دورة جديدة</button>` : '';
+  if(!all.length) return add + `<div class="empty" style="margin-top:14px"><div class="e-icon">${icon('cap',28)}</div>لا توجد دورات بعد${canEditCrs()?'<div class="row-sub" style="margin-top:6px">أضف أول دورة، ثم أضف دروسها بالترتيب.</div>':''}</div>`;
+  return add + `<div class="crs-grid">${all.map(c=>{ const n = (c.lessons||[]).length, p = state.role==='student' ? crsPct(c) : null;
+    return `<div class="crs-card" onclick="window.goto('courseView',{cid:'${c.id}'})">${crsCover(c,110)}<div class="crs-bd"><b>${rpEsc(c.title||'دورة')}</b><small>${n} ${n===1?'درس':n===2?'درسان':n<=10?'دروس':'درسًا'}${c.level&&c.level!=='عام'?' · '+rpEsc(c.level):''}${c.hidden?' · <span class="crs-hid">مخفية</span>':''}</small>${p!==null?`<i class="crs-bar"><em style="width:${p}%"></em></i><small>${p===100?'✓ أتممت الدورة':p?'أنجزت '+p+'٪':'لم تبدأ بعد'}</small>`:''}</div></div>`; }).join('')}</div>`;
+}
+async function coursesView(){ return subheader('الدورات', crsBack()) + await crsListHTML(); }
+// صفحة الدورة
+async function courseView(){
+  const c = (await crsLoad()).find(x=>x.id===state.params.cid);
+  const back = state.role==='student' ? "studentProfile',{tab:'courses'}" : "coursesView',{}";
+  if(!c || !crsVisible(c)) return subheader('الدورة', back) + `<div class="empty">الدورة غير موجودة</div>`;
+  if(state.role==='student') await crsProgLoad();
+  if((c.tabs||[]).some(t=>t.kind==='cert')) await crsUpCertsLoad(c.id);
+  const L = c.lessons||[], done = new Set(crsProg[c.id]||[]), stu = state.role==='student', p = crsPct(c);
+  const next = L.findIndex(l=>!done.has(l.id));
+  let html = subheader(rpEsc(c.title||'دورة'), back) + `<div class="crs-hero">${crsCover(c,150)}</div>`;
+  if(c.desc) html += `<div class="crs-desc">${rpEsc(c.desc).replace(/\n/g,'<br>')}</div>`;
+  if(stu && L.length) html += `<div class="crs-prog"><i class="crs-bar"><em style="width:${p}%"></em></i><span>${done.size>=L.length?'✓ أتممت الدورة — بارك الله فيك':'أنجزت '+[...done].filter(id=>L.some(l=>l.id===id)).length+' من '+L.length}</span></div>`;
+  if(L.length) html += `<button class="btn btn-primary" style="margin-top:12px" onclick="window.goto('crsLesson',{cid:'${c.id}',i:${next<0?0:next}})">${icon('chevronL',16)} ${!stu?'افتح الدرس الأول':next<=0&&!done.size?'ابدأ الدورة':next<0?'راجع الدروس':'تابع: الدرس '+(next+1)}</button>`;
+  if(canEditCrs()) html += `<button class="btn" style="margin-top:8px" onclick="window.goto('courseEdit',{cid:'${c.id}'})">${icon('pencil',15)} تعديل الدورة ودروسها</button>`;
+  const TB = c.tabs||[], tb = state.params.tab==null ? -1 : +state.params.tab;
+  if(TB.length) html += `<div class="crs-tabs">${[[-1,'الدروس']].concat(TB.map((t,k)=>[k,t.title||CRS_TAB_KINDS[t.kind]])).map(([k,l])=>`<button class="${tb===k?'on':''}" onclick="window.goto('courseView',{cid:'${c.id}'${k<0?'':',tab:'+k}})">${rpEsc(l)}</button>`).join('')}</div>`;
+  if(tb>=0 && TB[tb]) return html + crsTabBody(c, TB[tb]);
+  html += `<div class="section-title" style="margin-top:18px"><span class="bar"></span>الدروس (${L.length})</div><div class="list">${L.map((l,i)=>`<div class="row crs-ls${done.has(l.id)?' dn':''}" onclick="window.goto('crsLesson',{cid:'${c.id}',i:${i}})"><div class="row-left"><span class="crs-n">${done.has(l.id)?icon('check',14,2.4):i+1}</span><div><div class="row-title">${rpEsc(l.title||'درس '+(i+1))}</div><div class="row-sub">${crsTypeName[crsType(l.url)]}</div></div></div><div class="chevron">${icon('chevronL',14)}</div></div>`).join('') || '<div class="empty">لا توجد دروس بعد</div>'}</div>`;
+  if(isStaffRole() && L.length){
+    html += `<div class="section-title" style="margin-top:18px"><span class="bar"></span>تقدّم الطلاب</div><div id="crs-sp"><div class="row-sub" style="padding:8px">جارٍ التحميل…</div></div>`;
+    setTimeout(async()=>{ const el = document.getElementById('crs-sp'); if(!el) return;
+      try{ const sn = await getDocs(query(collection(db,'courseProg'), where('cid','==',c.id)));
+        const R = sn.docs.map(d=>d.data()).map(x=>({s:findStudent(x.sid), n:(x.done||[]).filter(id=>L.some(l=>l.id===id)).length})).filter(x=>x.s).sort((a,b)=>b.n-a.n);
+        el.innerHTML = R.length ? `<div class="list">${R.map(x=>`<div class="row"><div class="row-left">${entityAvatar(32, x.s.photo, x.s.name, 'student', x.s.id, false)}<div><div class="row-title">${rpEsc(x.s.name)}</div><div class="row-sub">${rpEsc(getBranch(x.s.branchId).name||'')}</div></div></div><span class="badge ${x.n>=L.length?'green':'gold'}">${x.n>=L.length?'✓ أتمّها':x.n+' من '+L.length}</span></div>`).join('')}</div>` : '<div class="row-sub" style="padding:8px">لم يبدأ أي طالب هذه الدورة بعد.</div>';
+      }catch(e){ el.innerHTML = `<div class="row-sub" style="padding:8px">تعذّر تحميل التقدّم${e && e.code==='permission-denied' ? ' — انشر قواعد Firestore الجديدة (فيها courseProg)' : ''}.</div>`; } }, 60);
+  }
+  return html;
+}
+function crsMedia(url, title){ const t = crsType(url);
+  if(t==='video' && ytIdOf(url)) return `<div class="crs-media vid"><iframe src="https://www.youtube.com/embed/${ytIdOf(url)}?rel=0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${rpEsc(title||'')}"></iframe></div>`;
+  if(t==='drive') return `<div class="crs-media doc"><iframe src="https://drive.google.com/file/d/${drvIdOf(url)}/preview" allow="autoplay" title="${rpEsc(title||'')}"></iframe></div>`;
+  if(t==='audio') return `<audio controls preload="none" src="${rpEsc(url)}" style="width:100%;margin-top:12px"></audio>`;
+  return url ? `<a class="btn btn-primary" style="margin-top:12px" href="${rpEsc(url)}" target="_blank" rel="noopener">${icon('chevronL',15)} افتح ${t==='pdf'?'الملف':'الرابط'}</a>` : '';
+}
+// تبويبات الدورة: نص · ملف/رابط · شهادة إتمام
+const CRS_TAB_KINDS = {text:'نص', file:'ملف أو رابط', cert:'شهادة إتمام'};
+const CRS_TAB_SUG = [['تلخيص','text'],['اختبار','file'],['تشجير','file'],['شهادة إتمام','cert']];
+function crsTabBody(c, t){
+  if(t.kind==='cert'){
+    const L = c.lessons||[], stu = state.role==='student', p = stu ? crsPct(c) : 100, up = stu ? crsUpCerts(c.id)[state.studentId] : '';
+    if(up) return `<div class="crs-lock ok">${icon('award',28)}<b>شهادتك جاهزة</b><span>أرفقت لك الإدارة شهادة إتمام هذه الدورة.</span><button class="btn btn-primary" style="margin-top:10px" onclick="window.libOpen('${rpEsc(up)}','شهادة ${rpEsc(String(c.title||'').replace(/'/g,''))}')">${icon('award',16)} عرض شهادتي</button></div>`;
+    if(!stu) return `<div class="crs-lock ok">${icon('award',28)}<b>شهادة إتمام الدورة</b><span>تظهر للطالب بعد أن يتمّ كل الدروس${t.cmode==='design' ? (crsHasDesign(c.id) ? ' — على تصميمك الخاص' : ' — <b style="color:#B23A3A">لم يُرفع التصميم بعد، فتظهر بتصميم الموقع</b>') : ''}. هذه معاينة باسم تجريبي.</span><button class="btn btn-primary" style="margin-top:10px" onclick="window.crsCert('${c.id}')">${icon('award',16)} معاينة الشهادة</button>${canEditCrs() && t.cmode==='design' ? `<button class="btn" style="margin-top:8px" onclick="window.goto('crsCertDesign',{cid:'${c.id}'})">${icon('pencil',15)} تصميم الشهادة</button>` : ''}</div>` + crsCertStaffHTML(c);
+    if(stu && p<100) return `<div class="crs-lock">${icon('lock',26)}<b>شهادة إتمام الدورة</b><span>أتمّ كل الدروس (${L.length}) لتحصل على شهادتك — أنجزت ${p}٪.</span><i class="crs-bar"><em style="width:${p}%"></em></i></div>`;
+    return `<div class="crs-lock ok">${icon('award',28)}<b>${stu?'مبارك! أتممت الدورة':'شهادة إتمام الدورة'}</b><span>${stu?'شهادتك جاهزة للطباعة أو الحفظ PDF.':'تظهر للطالب بعد أن يتمّ كل الدروس. هذه معاينة باسم تجريبي.'}</span><button class="btn btn-primary" style="margin-top:10px" onclick="window.crsCert('${c.id}')">${icon('award',16)} ${stu?'عرض شهادتي':'معاينة الشهادة'}</button></div>`;
+  }
+  if(t.kind==='file') return (t.text ? `<div class="crs-desc">${rpEsc(t.text).replace(/\n/g,'<br>')}</div>` : '') + (crsMedia(t.url, t.title) || '<div class="empty">لم يُضف محتوى بعد</div>');
+  return t.text ? `<div class="crs-desc crs-txt">${rpEsc(t.text).replace(/\n/g,'<br>')}</div>` : '<div class="empty">لم يُضف محتوى بعد</div>';
+}
+window.crsCert = async cid => {
+  const c = (await crsLoad()).find(x=>x.id===cid); if(!c) return;
+  const stu = state.role==='student', st = stu ? findStudent(state.studentId) : null;
+  if(stu && crsPct(c)<100) return alert('أتمّ كل الدروس أولًا');
+  const name = st ? st.name : 'اسم الطالب', n = (c.lessons||[]).length, col = c.color || '#0F7B3E';
+  const ct = (c.tabs||[]).find(t=>t.kind==='cert'), useD = ct && ct.cmode==='design' && crsHasDesign(c.id);
+  closePrint();
+  const el = document.createElement('div'); el.id = 'rp'; el.dir = 'rtl'; el.dataset.per = ''; el.dataset.kind = 'crscert'; el.dataset.fname = 'شهادة-'+(c.title||'دورة')+'-'+name;
+  el.innerHTML = `<div class="rp-bar"><div class="rp-bar-t"><b>شهادة إتمام</b><span>${rpEsc(c.title||'')}</span></div><div class="rp-bar-b">
+    <button class="rp-ib" title="طباعة" onclick="window.print()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg><small>طباعة</small></button>
+    <button class="rp-ib" title="حفظ PDF" onclick="window.rpDownloadAll(this)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><small>PDF</small></button>
+    <span class="rp-sep"></span><button class="rp-ib x" title="إغلاق" onclick="window.closePrint()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+    <div class="rp-wrap">${useD ? (()=>{ certFillCourse = c.title||''; return `<section class="rp-sheet cert-sheet cx-sheet">${cxCanvas(crsCertTpl(c.id), st || {id:'x', name, branchId:(cache.branches[0]||{}).id}, 0, todayStr(), false)}</section>`; })() : `<div class="rp-sheet crs-cert" style="--cc:${rpEsc(col)}"><div class="cc-in">
+      <div class="cc-logo"><img src="${LOGO_EMBLEM}" alt=""><img src="${LOGO_WORD}" alt="شعبة الحفاظ"></div>
+      <div class="cc-t">شهادة إتمام دورة</div>
+      <div class="cc-p">تشهد شعبة الحفاظ بأنّ ${st && st.gender==='f' ? 'الطالبة' : 'الطالب'}</div>
+      <div class="cc-n">${rpEsc(name)}</div>
+      <div class="cc-p">قد أتمّ بحمد الله دورة</div>
+      <div class="cc-c">«${rpEsc(c.title||'')}»</div>
+      <div class="cc-p">وعدد دروسها ${n}، سائلين الله له التوفيق والسداد، وأن ينفعه بما تعلّم.</div>
+      <div class="cc-f"><div><span>التاريخ</span><b>${dName(todayStr())}</b></div><div><span>إدارة شعبة الحفاظ</span><b class="cc-sg"></b></div></div>
+    </div></div>`}</div>`;
+  document.body.appendChild(el);
+  el.querySelector('.rp-wrap').style.zoom = Math.min(1,(innerWidth-16)/794);
+};
+// تصميم شهادة الدورة (نفس مصمّم الشهادات) + شهادات جاهزة مرفقة لكل طالب
+function crsCertTpl(cid){ let c = {}; try{ c = JSON.parse(cache.content['crscert_tpl_'+cid]||'{}')||{}; }catch(e){}
+  const r = {mode:'custom', ar:0.7071, boxes:[{id:'b1', t:'{الاسم}', x:15, y:42, w:70, fs:46, font:'Aref Ruqaa', color:'#1C1F24', al:'center', b:1},{id:'b2', t:'{الدورة}', x:15, y:54, w:70, fs:30, font:'Amiri', color:'#9A7420', al:'center', b:1},{id:'b3', t:'{التاريخ}', x:8, y:84, w:34, fs:17, font:'Amiri', color:'#333333', al:'center', b:0}], ...c};
+  const bg = cache.content['crscert_bg_'+cid], fd = cache.content['crscert_font_'+cid]; if(bg) r.bg = bg; if(fd) r.fontData = fd; return r; }
+const crsHasDesign = cid => !!cache.content['crscert_bg_'+cid];
+async function crsCertDesign(){
+  const cid = state.params.cid||'', c = (await crsLoad()).find(x=>x.id===cid), back = "courseEdit',{cid:'"+cid+"'}";
+  if(!canEditCrs() || !c) return subheader('تصميم شهادة الدورة', back) + `<div class="empty">غير متاح</div>`;
+  if(!certDraft || certDraftBid!=='crs:'+cid){ certDraft = crsCertTpl(cid); certDraftBid = 'crs:'+cid; cxSel = null; }
+  crsCxCid = cid; certFillCourse = c.title||'';
+  return subheader('تصميم شهادة: '+rpEsc(c.title||''), back) + cxEditor(certDraft, cxDemo());
+}
+async function crsCxSave(){ const cid = crsCxCid, al = document.getElementById('ct-alert'); if(!cid) return;
+  try{ const {bg, fontData, ...rest} = certDraft, text = JSON.stringify(rest);
+    if((bg||'')!==(cache.content['crscert_bg_'+cid]||'')){ await setDoc(doc(db,'siteContent','crscert_bg_'+cid), {text:bg||''}, {merge:true}); cache.content['crscert_bg_'+cid] = bg||''; }
+    if((fontData||'')!==(cache.content['crscert_font_'+cid]||'')){ await setDoc(doc(db,'siteContent','crscert_font_'+cid), {text:fontData||''}, {merge:true}); cache.content['crscert_font_'+cid] = fontData||''; }
+    await setDoc(doc(db,'siteContent','crscert_tpl_'+cid), {text}, {merge:true}); cache.content['crscert_tpl_'+cid] = text;
+    if(al) al.innerHTML = `<div class="alert success">${icon('check',16)} حُفظ تصميم شهادة الدورة${bg?'':' — ارفع صورة التصميم ليُستخدم'}</div>`; }
+  catch(e){ if(al) al.innerHTML = `<div class="alert error">تعذّر الحفظ: ${rpEsc(e.message)}</div>`; } }
+window.crsCxSave = crsCxSave;
+// الشهادات المرفقة: siteContent/crscerts_<cid> = {sid: رابط}
+const crsUpCerts = cid => { try{ return JSON.parse(cache.content['crscerts_'+cid]||'{}')||{}; }catch(e){ return {}; } };
+async function crsUpCertsLoad(cid){ try{ const d = await getDoc(doc(db,'siteContent','crscerts_'+cid)); if(d.exists()) cache.content['crscerts_'+cid] = d.data().text||''; }catch(e){} return crsUpCerts(cid); }
+async function crsUpCertsSave(cid, m){ const t = JSON.stringify(m); await setDoc(doc(db,'siteContent','crscerts_'+cid), {text:t}, {merge:true}); cache.content['crscerts_'+cid] = t; }
+window.crsCertAttach = async (cid, inp) => { const f = inp.files && inp.files[0], sel = document.getElementById('crs-cs'), sid = sel && sel.value, al = document.getElementById('crs-ca');
+  if(!sid){ alert('اختر الطالب أولًا'); inp.value = ''; return; } if(!f) return; if(f.size>TJD_MAX){ alert('الملف أكبر من 30 ميغابايت'); return; }
+  if(al) al.innerHTML = '<div class="alert">جارٍ رفع الشهادة على جوجل درايف…</div>';
+  try{ const b64 = await new Promise((res, rej)=>{ const r = new FileReader(); r.onload = ()=>res(String(r.result).split(',')[1]||''); r.onerror = rej; r.readAsDataURL(f); });
+    const st = findStudent(sid), c = (crsCache||[]).find(x=>x.id===cid)||{};
+    const j = await tjdCall({purpose:'library', data:b64, name:f.name, mime:f.type||'application/octet-stream', title:'شهادة '+(c.title||'')+' — '+(st?st.name:sid), level:'الدورات — الشهادات'});
+    const m = await crsUpCertsLoad(cid); m[sid] = 'https://drive.google.com/file/d/'+j.id+'/view'; await crsUpCertsSave(cid, m);
+    auditLog('إرفاق شهادة دورة', c.title||cid, st?st.name:sid); navToast('أُرفقت الشهادة ✓'); render();
+  }catch(e){ if(al) al.innerHTML = `<div class="alert error">تعذّر الرفع: ${rpEsc(e.message)}</div>`; } };
+window.crsCertDel = async (cid, sid) => { if(!await uiConfirm('حذف الشهادة المرفقة لهذا الطالب؟', 'حذف')) return;
+  try{ const m = await crsUpCertsLoad(cid); delete m[sid]; await crsUpCertsSave(cid, m); render(); }catch(e){ alert('تعذّر: '+e.message); } };
+function crsCertStaffHTML(c){
+  const m = crsUpCerts(c.id), ids = Object.keys(m), b = c.brs||[];
+  const pool = (cache.students||[]).filter(s=>stStatus(s)!=='left' && (!b.length || stuBrs(s).some(x=>b.includes(x)))).sort((x,y)=>String(x.name).localeCompare(String(y.name),'ar'));
+  return `<div class="section-title" style="margin-top:18px"><span class="bar"></span>شهادات جاهزة مرفقة (${ids.length})</div>
+  <div class="row-sub" style="margin:-4px 2px 8px">ارفع شهادة جاهزة (PDF أو صورة) لطالب بعينه؛ تظهر له بدل الشهادة التلقائية، حتى لو لم يُتمّ الدروس في الموقع.</div>
+  ${canEditCrs() ? `<div class="crs-att"><select id="crs-cs"><option value="">اختر الطالب…</option>${pool.map(s=>`<option value="${s.id}">${rpEsc(s.name)}${m[s.id]?' ✓':''}</option>`).join('')}</select><label class="td-btn solid">${icon('plus',13)} رفع الشهادة<input type="file" accept="image/*,application/pdf" hidden onchange="window.crsCertAttach('${c.id}',this)"></label></div><div id="crs-ca"></div>` : ''}
+  ${ids.length ? `<div class="list">${ids.map(sid=>{ const s = findStudent(sid); return `<div class="row"><div class="row-left">${s?entityAvatar(32, s.photo, s.name, 'student', s.id, false):''}<div><div class="row-title">${rpEsc(s?s.name:sid)}</div></div></div><div style="display:flex;gap:6px"><button class="td-btn" onclick="window.libOpen('${rpEsc(m[sid])}','شهادة')">عرض</button>${canEditCrs()?`<button class="td-btn" style="color:#B23A3A" onclick="window.crsCertDel('${c.id}','${sid}')">${icon('trash',13)}</button>`:''}</div></div>`; }).join('')}</div>` : ''}`;
+}
+// صفحة الدرس
+async function crsLesson(){
+  const c = (await crsLoad()).find(x=>x.id===state.params.cid), i = +state.params.i||0, back = "courseView',{cid:'"+(state.params.cid||'')+"'}";
+  const l = c && (c.lessons||[])[i];
+  if(!c || !l || !crsVisible(c)) return subheader('الدرس', back) + `<div class="empty">الدرس غير موجود</div>`;
+  if(state.role==='student') await crsProgLoad();
+  const L = c.lessons, t = crsType(l.url), done = (crsProg[c.id]||[]).includes(l.id), stu = state.role==='student';
+  const media = crsMedia(l.url, l.title);
+  return subheader(`<span class="row-sub" style="display:block;font-size:12px;font-weight:600">${rpEsc(c.title||'')} · الدرس ${i+1} من ${L.length}</span>${rpEsc(l.title||'درس '+(i+1))}`, back) + media +
+    (l.note ? `<div class="crs-desc">${rpEsc(l.note).replace(/\n/g,'<br>')}</div>` : '') +
+    (stu ? `<button class="btn ${done?'':'btn-primary'}" style="margin-top:14px" onclick="window.crsDone('${c.id}','${l.id}',${!done},${i})">${done?icon('check',16)+' أنهيت هذا الدرس (اضغط للإلغاء)':icon('check',16)+' أنهيت الدرس'}</button>` : '') +
+    `<div class="crs-nav">${i>0?`<button class="td-btn" onclick="window.goto('crsLesson',{cid:'${c.id}',i:${i-1}})">${icon('chevronR',14)} السابق</button>`:'<span></span>'}${i<L.length-1?`<button class="td-btn solid" onclick="window.goto('crsLesson',{cid:'${c.id}',i:${i+1}})">التالي ${icon('chevronL',14)}</button>`:`<button class="td-btn" onclick="window.smartBack('${back})">${icon('check',14)} انتهت الدروس</button>`}</div>`;
+}
+window.crsDone = async (cid, lid, on, i) => { await crsMark(cid, lid, on); const c = (crsCache||[]).find(x=>x.id===cid);
+  if(on && c && i < c.lessons.length-1){ navToast('أحسنت ✓ — إلى الدرس التالي'); goto('crsLesson',{cid, i:i+1}); }
+  else { if(on && c && crsPct(c)===100) navToast('أتممت الدورة — بارك الله فيك 🌿'); render(); } };
+// محرّر الدورة
+async function courseEdit(){
+  if(!canEditCrs()) return subheader('تعديل الدورة', "coursesView',{}") + `<div class="empty">للمدير فقط</div>`;
+  const all = await crsLoad(), cid = state.params.cid||'';
+  if(!crsDraft || crsDraft._for!==cid){ const c = all.find(x=>x.id===cid); crsDraft = c ? JSON.parse(JSON.stringify(c)) : {id:'c'+Date.now().toString(36), title:'', desc:'', cover:'', color:'#0F7B3E', level:'عام', brs:[], hidden:false, lessons:[], tabs:[]}; crsDraft._for = cid; }
+  const D = crsDraft, hb = cache.branches.filter(b=>b.type!=='taj'), back = cid ? "courseView',{cid:'"+cid+"'}" : "coursesView',{}";
+  return subheader(cid ? 'تعديل الدورة' : 'دورة جديدة', back) + `
+  <div class="field"><label>عنوان الدورة</label><input value="${rpEsc(D.title)}" oninput="window.crsF('title',this.value)" placeholder="مثلًا: أحكام النون الساكنة والتنوين"></div>
+  <div class="field"><label>الوصف (اختياري)</label><textarea rows="3" oninput="window.crsF('desc',this.value)" placeholder="لمن الدورة، وماذا سيتعلّم الطالب">${rpEsc(D.desc||'')}</textarea></div>
+  <div class="field"><label>صورة الغلاف (اختياري)</label><div class="crs-cvrow">${crsCover(D,70)}<div style="flex:1;min-width:0"><input value="${rpEsc(D.cover||'')}" oninput="window.crsF('cover',this.value)" placeholder="رابط صورة أو ملف درايف" dir="ltr"><label class="td-btn" style="margin-top:6px;display:inline-flex">${icon('plus',13)} رفع صورة<input type="file" accept="image/*" hidden onchange="window.crsUp(this,-1)"></label> ${!D.cover?`<input type="color" value="${rpEsc(D.color||'#0F7B3E')}" onchange="window.crsF('color',this.value,1)" title="لون الغلاف" style="vertical-align:middle;width:36px;height:30px;border:none;background:none">`:''}</div></div></div>
+  <div class="field"><label>المستوى</label><select onchange="window.crsF('level',this.value)">${LIB_LEVELS.map(v=>`<option ${D.level===v?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="field"><label>تظهر لـ</label><div class="ps-chips"><button class="${!(D.brs||[]).length?'on':''}" onclick="window.crsBr('')">كل الطلاب</button>${hb.map(b=>`<button class="${(D.brs||[]).includes(b.id)?'on':''}" style="--bc:${colorOfBranch(b.id)}" onclick="window.crsBr('${b.id}')">${rpEsc(b.name)}</button>`).join('')}</div></div>
+  <label class="crs-chk"><input type="checkbox" ${D.hidden?'checked':''} onchange="window.crsF('hidden',this.checked)"> إخفاء الدورة عن الطلاب (مسودة)</label>
+  <div class="section-title" style="margin-top:18px"><span class="bar"></span>الدروس بالترتيب (${D.lessons.length})</div>
+  ${D.lessons.map((l,i)=>`<div class="crs-le"><div class="crs-le-h"><span class="crs-n">${i+1}</span><input value="${rpEsc(l.title||'')}" oninput="window.crsL(${i},'title',this.value)" placeholder="عنوان الدرس"><span class="crs-mv"><button onclick="window.crsMv(${i},-1)" ${i?'':'disabled'} aria-label="لفوق">▲</button><button onclick="window.crsMv(${i},1)" ${i<D.lessons.length-1?'':'disabled'} aria-label="لتحت">▼</button><button class="x" onclick="window.crsDel(${i})" aria-label="حذف">${icon('trash',13)}</button></span></div>
+    <input dir="ltr" value="${rpEsc(l.url||'')}" oninput="window.crsL(${i},'url',this.value)" placeholder="رابط يوتيوب أو ملف درايف أو صوت">
+    <div class="crs-le-f"><label class="td-btn">${icon('plus',13)} رفع ملف من جهازك<input type="file" hidden onchange="window.crsUp(this,${i})"></label><span class="row-sub" id="crs-up-${i}">${l.url?crsTypeName[crsType(l.url)]:''}</span></div>
+    <textarea rows="2" oninput="window.crsL(${i},'note',this.value)" placeholder="ملاحظة أو شرح مختصر للدرس (اختياري)">${rpEsc(l.note||'')}</textarea></div>`).join('')}
+  <button class="btn" style="margin-top:6px" onclick="window.crsAdd()">${icon('plus',15)} إضافة درس</button>
+  <div class="section-title" style="margin-top:22px"><span class="bar"></span>تبويبات إضافية (${(D.tabs||[]).length})</div>
+  <div class="row-sub" style="margin:-4px 2px 8px">تظهر بجانب «الدروس» في صفحة الدورة.</div>
+  ${(D.tabs||[]).map((t,i)=>`<div class="crs-le"><div class="crs-le-h"><span class="crs-n">${icon(t.kind==='cert'?'award':t.kind==='file'?'repdoc':'list',13)}</span><input value="${rpEsc(t.title||'')}" oninput="window.crsT(${i},'title',this.value)" placeholder="اسم التبويب"><span class="crs-mv"><button onclick="window.crsTMv(${i},-1)" ${i?'':'disabled'}>▲</button><button onclick="window.crsTMv(${i},1)" ${i<D.tabs.length-1?'':'disabled'}>▼</button><button class="x" onclick="window.crsTDel(${i})">${icon('trash',13)}</button></span></div>
+    <div class="seg">${Object.entries(CRS_TAB_KINDS).map(([k,l])=>`<button class="${t.kind===k?'active':''}" onclick="window.crsT(${i},'kind','${k}',1)">${l}</button>`).join('')}</div>
+    ${t.kind==='cert' ? `<div class="seg">${[['auto','تصميم الموقع'],['design','تصميمي الخاص']].map(([k,l])=>`<button class="${(t.cmode||'auto')===k?'active':''}" onclick="window.crsT(${i},'cmode','${k}',1)">${l}</button>`).join('')}</div>
+      ${t.cmode==='design' ? (cid ? `<button class="td-btn solid" onclick="window.crsSaveThen(this,'crsCertDesign')">${icon('pencil',13)} ${crsHasDesign(cid)?'تعديل تصميم الشهادة':'ارفع تصميم الشهادة وضع النصوص'}</button>` : `<div class="row-sub">احفظ الدورة أولًا، ثم ارجع هنا لرفع تصميم الشهادة.</div>`) : ''}
+      <div class="row-sub">تظهر الشهادة للطالب تلقائيًا باسمه بعد أن يتمّ كل الدروس. وتستطيع أيضًا إرفاق شهادة جاهزة لطالب بعينه من تبويب الشهادة في صفحة الدورة.</div>` : ''}
+    ${t.kind==='file' ? `<input dir="ltr" value="${rpEsc(t.url||'')}" oninput="window.crsT(${i},'url',this.value)" placeholder="رابط درايف أو يوتيوب أو نموذج اختبار (Google Forms)"><div class="crs-le-f"><label class="td-btn">${icon('plus',13)} رفع ملف من جهازك<input type="file" hidden onchange="window.crsUp(this,${i},1)"></label><span class="row-sub" id="crs-tup-${i}">${t.url?crsTypeName[crsType(t.url)]:''}</span></div>` : ''}
+    ${t.kind!=='cert' ? `<textarea rows="${t.kind==='text'?6:2}" oninput="window.crsT(${i},'text',this.value)" placeholder="${t.kind==='text'?'اكتب المحتوى هنا (مثلًا: تلخيص الدورة)':'وصف قصير (اختياري)'}">${rpEsc(t.text||'')}</textarea>` : ''}</div>`).join('')}
+  <div class="ps-chips" style="margin-top:4px">${CRS_TAB_SUG.map(([n,k])=>`<button onclick="window.crsTAdd('${n}','${k}')">+ ${n}</button>`).join('')}<button onclick="window.crsTAdd('','text')">+ تبويب آخر</button></div>
+  <div id="crs-al"></div>
+  <button class="btn btn-primary" style="margin-top:14px" onclick="window.crsSave(this)">${icon('check',16)} حفظ الدورة</button>
+  ${cid ? `<button class="btn" style="margin-top:8px;color:#B23A3A" onclick="window.crsRemove('${cid}')">${icon('trash',15)} حذف الدورة</button>` : ''}`;
+}
+window.crsF = (k, v, re) => { crsDraft[k] = v; if(re || k==='hidden') render(); };
+window.crsL = (i, k, v) => { crsDraft.lessons[i][k] = v; if(k==='url'){ const e = document.getElementById('crs-up-'+i); if(e) e.textContent = v ? crsTypeName[crsType(v)] : ''; } };
+window.crsBr = id => { const b = crsDraft.brs = crsDraft.brs||[]; if(!id) crsDraft.brs = []; else { const k = b.indexOf(id); k<0 ? b.push(id) : b.splice(k,1); } render(); };
+window.crsAdd = () => { crsDraft.lessons.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), title:'', url:'', note:''}); render(); setTimeout(()=>{ const a = document.querySelectorAll('.crs-le'); const x = a[a.length-1]; if(x){ x.scrollIntoView({block:'center'}); const t = x.querySelector('input'); if(t) t.focus(); } }, 60); };
+window.crsMv = (i, d) => { const L = crsDraft.lessons, j = i+d; if(j<0 || j>=L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
+window.crsDel = async i => { if(!await uiConfirm('حذف هذا الدرس من الدورة؟', 'حذف')) return; crsDraft.lessons.splice(i,1); render(); };
+window.crsT = (i, k, v, re) => { crsDraft.tabs[i][k] = v; if(re) render(); };
+window.crsTAdd = (n, k) => { crsDraft.tabs = crsDraft.tabs||[]; crsDraft.tabs.push({id:'t'+Date.now().toString(36), title:n, kind:k, text:'', url:''}); render(); setTimeout(()=>{ const a = document.querySelectorAll('.crs-le'); const x = a[a.length-1]; if(x) x.scrollIntoView({block:'center'}); }, 60); };
+window.crsTMv = (i, d) => { const L = crsDraft.tabs, j = i+d; if(j<0 || j>=L.length) return; [L[i], L[j]] = [L[j], L[i]]; render(); };
+window.crsTDel = async i => { if(!await uiConfirm('حذف هذا التبويب؟', 'حذف')) return; crsDraft.tabs.splice(i,1); render(); };
+window.crsUp = async (inp, i, isTab) => { const f = inp.files && inp.files[0]; if(!f) return;
+  const al = isTab ? document.getElementById('crs-tup-'+i) : i>=0 ? document.getElementById('crs-up-'+i) : document.getElementById('crs-al');
+  if(f.size>TJD_MAX){ alert('الملف أكبر من 30 ميغابايت'); return; }
+  if(al) al.textContent = 'جارٍ الرفع على جوجل درايف…';
+  try{ const b64 = await new Promise((res, rej)=>{ const r = new FileReader(); r.onload = ()=>res(String(r.result).split(',')[1]||''); r.onerror = rej; r.readAsDataURL(f); });
+    const j = await tjdCall({purpose:'library', data:b64, name:f.name, mime:f.type||'application/octet-stream', title:f.name, level:'الدورات — '+(crsDraft.title||'دورة')});
+    const url = 'https://drive.google.com/file/d/'+j.id+'/view';
+    if(isTab) crsDraft.tabs[i].url = url; else if(i<0) crsDraft.cover = url; else { crsDraft.lessons[i].url = url; if(!crsDraft.lessons[i].title) crsDraft.lessons[i].title = f.name.replace(/\.[^.]+$/,''); }
+    render(); navToast('تم الرفع ✓');
+  }catch(e){ if(al) al.textContent = ''; alert('تعذّر الرفع: '+e.message); } };
+window.crsSave = async (btn, quiet) => {
+  const D = crsDraft, al = document.getElementById('crs-al');
+  if(!String(D.title||'').trim()) return al.innerHTML = `<div class="alert error">اكتب عنوان الدورة</div>`;
+  if((D.tabs||[]).some(t=>!String(t.title||'').trim())) return al.innerHTML = `<div class="alert error">اكتب اسم كل تبويب</div>`;
+  if(D.lessons.some(l=>!String(l.url||'').trim())) return al.innerHTML = `<div class="alert error">في درس بدون رابط أو ملف — أضفه أو احذف الدرس</div>`;
+  btn.disabled = true;
+  try{ const all = await crsLoad(true), x = {...D}; delete x._for; x.title = x.title.trim(); x.lessons = x.lessons.map((l,i)=>({...l, title:String(l.title||'').trim() || 'الدرس '+(i+1), url:l.url.trim()})); x.at = todayStr(); x.by = state.personName||'';
+    const k = all.findIndex(c=>c.id===x.id); if(k<0) all.push(x); else all[k] = x;
+    await crsSaveAll(all); auditLog(k<0?'إضافة دورة':'تعديل دورة', x.title, x.lessons.length+' درس'); crsDraft = null; navToast('حُفظت الدورة ✓'); if(quiet) return x.id; goto('courseView',{cid:x.id});
+  }catch(e){ btn.disabled = false; al.innerHTML = `<div class="alert error">تعذّر الحفظ: ${rpEsc(e.message)}</div>`; } };
+window.crsSaveThen = async (btn, view) => { const ok = await window.crsSave(btn, true); if(ok && !/^\s*</.test(String(ok))) goto(view, {cid:ok}); };
+window.crsRemove = async cid => { if(!await uiConfirm('حذف الدورة كاملة؟ (الملفات تبقى على درايف)', 'حذف')) return;
+  try{ const all = (await crsLoad(true)).filter(c=>c.id!==cid); await crsSaveAll(all); auditLog('حذف دورة', cid, ''); crsDraft = null; goto('coursesView',{}); }catch(e){ alert('تعذّر الحذف: '+e.message); } };
+
 const SHARE_IC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 async function imgShare(urls, name, title, btn){
   const base = location.href.split('#')[0].split('?')[0], abs = urls.map(u=>new URL(u, base).href);
@@ -11756,6 +12043,7 @@ function sdGroups(){
     ]],
     ['المحتوى', [
       it(true,'gLib','المكتبة',"window.goto('libraryView')",'libraryView'),
+      it(true,'cap','الدورات',"window.goto('coursesView',{})",'coursesView'),
       it(staff,'media','الملف الإعلامي',"window.goto('mediaView',{})",'mediaView'),
       it(true,'scards','بطاقات السور',"window.goto('surahCards',{})",'surahCards'),
       it(true,'zad','غريب الألفاظ',"window.goto('zadView',{})",'zadView'),
@@ -13377,6 +13665,60 @@ html body .nav-toast.nt-btm{top:auto!important;bottom:calc(96px + env(safe-area-
 .bn-c.bn-lbl .navitem.active{transform:none;box-shadow:none}
 </style>
 <style>.ib-del{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #E7B4B4;color:#B23A3A;background:transparent;border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.ib-st{align-items:center}</style>
+<style>
+.pay-t.pay-fx{table-layout:fixed!important;width:100%}
+.pay-t.pay-fx td,.pay-t.pay-fx th{overflow:hidden;padding:5px 1px}
+.pay-t.pay-fx td:nth-child(2){text-align:start;font-size:10.5px;line-height:1.35;white-space:normal;word-break:break-word;padding-inline-start:4px}
+.pay-t.pay-fx .gc{min-width:0;width:22px;height:22px;padding:0;display:inline-grid;place-items:center;font-size:10px;line-height:1;border-radius:50%;box-sizing:border-box}
+.pay-t.pay-fx td.pc-mc{white-space:normal;font-size:10px;line-height:1.3}
+.pv-per{margin:12px 0 4px}.pv-sel{margin-top:8px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit}
+.pv-rng{display:flex;gap:10px;margin-top:8px}.pv-rng label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted,#777)}
+.pv-rng input{padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--card,#fff);color:var(--text,#111);font:inherit;min-width:0}
+</style>
+<style>
+/* الدورات */
+.crs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(min-width:700px){.crs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.crs-card{background:var(--card,#fff);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.crs-cv{background-size:cover;background-position:center;width:100%}
+.crs-cv0{display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--cc) 80%,#fff),var(--cc))}
+.crs-bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}.crs-bd b{font-size:14.5px;line-height:1.45}.crs-bd small{color:var(--muted,#777);font-size:12px}
+.crs-hid{color:#B23A3A;font-weight:700}
+.crs-bar{display:block;height:6px;border-radius:9px;background:#E6ECE8;overflow:hidden;margin-top:6px}.crs-bar em{display:block;height:100%;background:var(--green,#0F7B3E);border-radius:9px}
+.crs-hero{margin-top:12px;border-radius:18px;overflow:hidden}
+.crs-desc{margin-top:12px;line-height:1.85;font-size:14.5px}
+.crs-prog{margin-top:12px}.crs-prog span{display:block;font-size:13px;color:var(--muted,#666);margin-top:6px}
+.crs-n{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#EEF3F0;color:var(--green,#0F7B3E);font-weight:800;font-size:13px;flex:none}
+.crs-ls{cursor:pointer}.crs-ls.dn .crs-n{background:var(--green,#0F7B3E);color:#fff}
+.crs-media{margin-top:12px;border-radius:16px;overflow:hidden;background:#000}.crs-media iframe{width:100%;height:100%;border:0;display:block}
+.crs-media.vid{aspect-ratio:16/9}.crs-media.doc{height:72vh;background:#f3f3f3}
+.crs-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.crs-cvrow{display:flex;gap:10px;align-items:flex-start}.crs-cvrow .crs-cv{width:110px;border-radius:12px;flex:none}
+.crs-chk{display:flex;align-items:center;gap:8px;margin:6px 2px;font-size:14px}
+.crs-le{border:1px solid var(--border);border-radius:16px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;background:var(--card,#fff)}
+.crs-le input,.crs-le textarea{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:11px;font:inherit;background:transparent;color:inherit}
+.crs-le-h{display:flex;align-items:center;gap:8px}.crs-le-h input{flex:1;min-width:0;font-weight:700}
+.crs-mv{display:flex;gap:4px}.crs-mv button{width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer}.crs-mv button:disabled{opacity:.3}.crs-mv button.x{color:#B23A3A}
+.crs-le-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+<style>
+.crs-tabs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+.crs-tabs button{flex:none;border:1px solid var(--border);background:var(--card,#fff);color:inherit;font:inherit;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:99px;cursor:pointer}
+.crs-tabs button.on{background:var(--green,#0F7B3E);border-color:var(--green,#0F7B3E);color:#fff}
+.crs-txt{background:var(--card,#fff);border:1px solid var(--border);border-radius:16px;padding:14px 16px}
+.crs-lock{margin-top:14px;border:1px dashed var(--border);border-radius:18px;padding:22px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted,#666)}
+.crs-lock b{color:var(--text,#111);font-size:16px}.crs-lock .crs-bar{width:70%}.crs-lock.ok{border-style:solid;border-color:#CFE6D7;background:#F3FAF5}.crs-lock.ok svg{color:var(--green,#0F7B3E)}
+.rp-sheet.crs-cert{background:#fff;padding:34px;box-sizing:border-box;min-height:1123px;display:flex}
+.crs-cert .cc-in{flex:1;border:3px double var(--cc);border-radius:22px;padding:60px 46px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;color:#1C1C1E;font-family:'IBM Plex Sans Arabic',sans-serif;position:relative}
+.crs-cert .cc-in:before{content:'';position:absolute;inset:10px;border:1px solid color-mix(in srgb,var(--cc) 35%,#fff);border-radius:16px;pointer-events:none}
+.crs-cert .cc-logo{display:flex;align-items:center;gap:14px;margin-bottom:26px;padding:12px 22px;border-radius:16px;background:var(--cc)}.crs-cert .cc-logo img:first-child{height:70px}.crs-cert .cc-logo img:last-child{height:46px}
+.crs-cert .cc-t{font-family:'Amiri',serif;font-size:46px;font-weight:700;color:var(--cc);margin-bottom:18px}
+.crs-cert .cc-p{font-size:19px;color:#3A3A3C}
+.crs-cert .cc-n{font-family:'Amiri',serif;font-size:42px;font-weight:700;margin:6px 0 10px;border-bottom:2px solid color-mix(in srgb,var(--cc) 40%,#fff);padding:0 30px 6px}
+.crs-cert .cc-c{font-family:'Amiri',serif;font-size:32px;font-weight:700;color:var(--cc);margin-bottom:8px}
+.crs-cert .cc-f{margin-top:auto;width:100%;display:flex;justify-content:space-between;padding:0 20px}.crs-cert .cc-f div{display:flex;flex-direction:column;gap:30px;min-width:200px}.crs-cert .cc-f span{font-size:15px;color:#666}.crs-cert .cc-f b{font-size:16px;border-top:1px solid #bbb;padding-top:6px}
+</style>
+<style>.crs-att{display:flex;gap:8px;align-items:center}.crs-att select{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit}</style>
 <button class="to-top" id="to-top" aria-label="الصعود لأعلى" title="لأعلى" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>(function(){var b=document.getElementById('to-top'),t=0;function f(){t=0;b.classList.toggle('show',window.scrollY>500)}window.addEventListener('scroll',function(){if(!t)t=requestAnimationFrame(f)},{passive:true});})();</script>
 </body>
