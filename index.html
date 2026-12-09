@@ -2267,6 +2267,13 @@ async function loadStudentsForRole(){
 }
 // شعب التحفيظ وشعب التجويد: للشعبة type ('taj' للتجويد، وما عداها تحفيظ). الطالب شعبته الأساسية branchId، وإذا كان في شعبة تحفيظ فيمكن للمدير إضافته أيضًا إلى شعبة تجويد tajBranchId
 const isTajBr = id => !!id && (cache.branches.find(b=>b.id===id)||{}).type==='taj';
+// طالب في شعبة تجويد لها مستوى محدد: المستوى عنده «يدرسها» (1) إلا إذا اجتازه — للعرض فقط، لا يُحفظ
+function tjApplyBr(){
+  const lv = {}; (cache.branches||[]).forEach(b=>{ if(b.type==='taj' && b.tjLevel) lv[b.id] = b.tjLevel; });
+  const fix = s => { if(!s) return; s._tjAuto = s._tjAuto || {};
+    [s.branchId, s.tajBranchId].forEach(bid=>{ const k = lv[bid]; if(!k) return; const cur = (s.tajweedLevels||{})[k]||0; if(cur<1){ s.tajweedLevels = {...(s.tajweedLevels||{}), [k]:1}; s._tjAuto[k] = true; } }); };
+  (cache.students||[]).forEach(fix); (cache.allStudents||[]).forEach(fix); (cache.otherStudents||[]).forEach(fix);
+}
 const tajOnly = s => !!s && isTajBr(s.branchId);
 const inBr = (s, bid) => !!s && !!bid && (s.branchId===bid || s.tajBranchId===bid);
 const stuBrs = s => [s.branchId, s.tajBranchId].filter(Boolean);
@@ -2887,8 +2894,8 @@ async function pointsReportView(){
   <div class="seg" style="margin-top:10px">${['week','month','custom','all'].map(k=>`<button class="${P.period===k?'active':''}" onclick="${go({period:k})}">${PR_LABEL[k]}</button>`).join('')}</div>
   ${P.period==='custom' ? `<div style="display:flex; gap:10px; margin-top:10px"><div class="field" style="flex:1"><label>من</label>${dateField('pr-from', P.from)}</div><div class="field" style="flex:1"><label>إلى</label>${dateField('pr-to', P.to)}</div></div><button class="btn btn-primary" style="margin-top:8px" onclick="window.prApply()">عرض</button>` : ''}
   ${!P.bid || isTajBr(P.bid) ? `<button class="btn btn-outline" style="margin-top:10px" onclick="window.rhOpen('tajReport',{bid:'${P.bid}'})">${icon('checksq',16)} ${P.bid?'تقرير التجويد لهذه الشعبة':'شعب التجويد لها تقرير خاص'}</button>` : ''}
-  <div class="pr-hd" style="--ac:${P.bid ? finInk(colorOfBranch(P.bid)) : 'var(--green)'}"><div><b>تقرير النقاط</b><span>${prSub(P)} · ${P.bid ? rpEsc(bname(P.bid)) : 'كل شعب التحفيظ'}</span></div><div class="atr-hd-l"><img class="atr-wd" src="${LOGO_WORD}" alt="شعبة الحفاظ"><img class="atr-em" src="${LOGO_EMBLEM}" alt=""></div></div>
-  <div class="hm-card" style="margin-top:10px"><div class="hm-big">إجمالي النقاط: <b>${T.total}</b> · ${stuCnt(rows.length)}</div>
+  
+  <div class="hm-card" style="margin-top:14px"><div class="hm-big">إجمالي النقاط: <b>${T.total}</b> · ${stuCnt(rows.length)}</div>
     <div class="list" style="margin-top:10px">${line('الحضور',T.att)}${line('الحفظ',T.h)}${line('المراجعة',T.r)}${line('السرد',T.c)}${line('تعديلات يدوية',T.adj)}</div></div>
   ${(state.role==='admin'||state.role==='supervisor') ? `<button class="btn btn-primary" style="margin-top:10px" onclick="window.exportPdf()">تقرير A4 لكل طالب (PDF)</button><button class="btn btn-outline" style="margin-top:10px" onclick="window.exportReport()">تنزيل التقرير (Excel)</button>` : ''}
   <div class="section-title" style="margin-top:14px"><span class="bar"></span>تفصيل كل طالب</div>${cards || '<div class="empty">لا يوجد طلاب</div>'}`;
@@ -4041,6 +4048,7 @@ html[data-theme=dark] .topbar{background:linear-gradient(145deg,${rgbCss(dh1)},$
 }
 /* ================= Renderers ================= */
 async function render(){
+  try{ tjApplyBr(); }catch(e){}
   try{ applyUiColors(); }catch(e){}
   if(presenceInterval){ clearInterval(presenceInterval); presenceInterval=null; }
   const app = document.getElementById('app');
@@ -5770,6 +5778,11 @@ async function brSetMain(id, email){
   catch(e){ alert('تعذّر الحفظ: '+e.message); }
 }
 window.brSetMain = brSetMain;
+window.brSetTjLv = async (id, k)=>{
+  const b = cache.branches.find(x=>x.id===id); if(!b) return;
+  try{ await updateDoc(doc(db,'branches',id), {tjLevel:k||''}); b.tjLevel = k||''; tjApplyBr(); auditLog('مستوى شعبة التجويد', b.name, k ? tjxName(k) : 'غير محدد'); navToast('تم الحفظ'); }
+  catch(e){ alert('تعذّر الحفظ: '+e.message); }
+};
 window.brSupMove = async (id, k, d)=>{
   const b = cache.branches.find(x=>x.id===id); if(!b) return;
   const ids = brSups(id).map(x=>String(x.id).toLowerCase()), t = k+d; if(t<0 || t>=ids.length) return;
@@ -8610,6 +8623,7 @@ function branchDetail(){
   ${state.role!=='admin' && canBrSet(b.id) ? `<details class="br-set" ${brSaveBar(b)?'open':''}><summary>${icon('pencil',15)} <b>يوم دوام الشعبة</b><small>يتغيّر في جدول الحضور والتنبيهات</small></summary>${(tj ? [['tajweed','التجويد']] : [['attendance','المواعيد']]).map(([k,l])=>brDaySel(b,k,l)).join('')}</details>` : ''}
   ${state.role==='admin' ? `<details class="br-set" ${brSaveBar(b)?'open':''}><summary>${icon('pencil',15)} <b>إعدادات الشعبة</b><small>أيام الدوام ولون الشعبة</small></summary>` : ''}
   ${state.role==='admin' ? `<div class="field" style="margin-top:12px"><label>اسم الشعبة</label><input type="text" value="${rpEsc(b.name)}" onchange="window.brRename('${b.id}',this.value)"></div>` : ''}
+  ${state.role==='admin' && b.type==='taj' ? `<div class="field" style="margin-top:12px"><label>مستوى التجويد الذي تدرّسه الشعبة</label><select onchange="window.brSetTjLv('${b.id}', this.value)"><option value="">غير محدد</option>${TAJWEED_LEVELS.map(l=>`<option value="${l.key}" ${b.tjLevel===l.key?'selected':''}>${rpEsc(l.label)}</option>`).join('')}</select><div class="row-sub" style="margin:6px 2px 0">كل طالب في هذه الشعبة يظهر هذا المستوى عنده «يدرسها»، إلا إذا كان قد اجتازه.</div></div>` : ''}
   ${state.role==='admin' ? (()=>{ const sups = brSups(b.id), n = sups.length;
       const arr = (k, d, on) => `<button type="button" class="so-ar" ${on?'':'disabled'} onclick="window.brSupMove('${b.id}',${k},${d})">${d<0?'▲':'▼'}</button>`;
       return `<div class="field" style="margin-top:12px"><label>ترتيب المشرفين على التقارير</label><div class="row-sub" style="margin:-2px 2px 8px">الأول يظهر اسمه وتوقيعه في خانة «المشرف» عندما تُعِدّ أنت التقرير، وبهذا الترتيب تظهر أسماؤهم في التقارير. المسمّعون لا يظهرون في التقارير. وعندما يُعِدّ مشرفٌ التقرير يظهر توقيعه هو.</div>
