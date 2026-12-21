@@ -5288,7 +5288,7 @@ window.awFileUp = async (i, inp) => { const f = inp.files && inp.files[0]; if(!f
       const bl = await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9)); if(bl && bl.size < f.size){ src = bl; mime = 'image/jpeg'; nm = nm.replace(/\.[^.]+$/,'')+'.jpg'; } }catch(e){} }
     if(src.size > 20*1024*1024) throw new Error('حجم الملف '+(src.size/1048576).toFixed(1)+' ميغابايت — كبير على سكربت درايف، صغّره (أقل من 20) وأعد المحاولة');
     const b64 = await new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(String(fr.result).split(',')[1]||''); fr.onerror = rej; fr.readAsDataURL(src); });
-    const call = () => tjdCall({purpose:(state.role!=='admin' && state.capabilities && state.capabilities.certs===true && state.capabilities.upload!==true) ? 'cert' : 'library', data:b64, name:nm, mime, title:'شهادة '+(a.t||'')+' — '+r.n, level:'شهادات الشكر والمسابقات', path:['شهادات الشكر والمسابقات', (AW_KINDS[a.k]||AW_KINDS.other)[0], String(a.t||'بدون عنوان').replace(/[\\/]/g,'-').trim()||'بدون عنوان']});
+    const call = () => tjdCall({purpose:(state.role!=='admin' && state.capabilities && state.capabilities.certs===true && state.capabilities.upload!==true) ? 'cert' : 'library', data:b64, name:nm, mime, title:'شهادة '+(a.t||'')+' — '+r.n, level:'شهادات الشكر والمسابقات — '+(AW_KINDS[a.k]||AW_KINDS.other)[0]+' — '+(String(a.t||'بدون عنوان').replace(/[\\/]/g,'-').trim()||'بدون عنوان'), path:['شهادات الشكر والمسابقات', (AW_KINDS[a.k]||AW_KINDS.other)[0], String(a.t||'بدون عنوان').replace(/[\\/]/g,'-').trim()||'بدون عنوان']});
     // انقطاع مؤقت أو ضغط على السكربت (Failed to fetch): محاولتان إضافيتان بعد انتظار
     let j = null, err = null; for(let k=0;k<3 && !j;k++){ try{ j = await call(); }catch(e){ err = e; if(!/fetch|network|Load failed/i.test(e.message||'')) break; navToast('السكربت مشغول… إعادة المحاولة '+(k+1)); await new Promise(z=>setTimeout(z, 4000*(k+1))); } }
     if(!j) throw (/fetch|network|Load failed/i.test((err&&err.message)||'') ? new Error('انقطع الاتصال بسكربت جوجل درايف. انتظر دقيقة وأعد المحاولة، وتأكد من الإنترنت') : err);
@@ -5299,6 +5299,31 @@ window.awFileDel = async i => { if(!await window.uiConfirm('حذف الشهاد�
 window.awRemove = async () => { const a = awGet(awId()); if(!a || !await window.uiConfirm('حذف المناسبة «'+(a.t||'')+'» وكل شهاداتها؟','حذف')) return;
   try{ const L = (await awLoadFresh()).filter(x=>x.id!==a.id); await awSaveAll(L); try{ await deleteDoc(doc(db,'guides','awtpl_'+a.id)); }catch(e){} auditLog('حذف مناسبة شهادات', a.t||'', ''); goto('awards'); }catch(e){ alert(e.message); } };
 
+// ---- «شهاداتي»: كل شهادات الشخص في مكان واحد (حفظ، تجويد، دورات، شكر ومسابقات) ----
+async function myCertsHTML(s){
+  const sec = (t, ic, rows) => rows.length ? `<div class="section-title" style="margin-top:16px"><span class="bar"></span>${t} (${rows.length})</div><div class="list">${rows.join('')}</div>` : '';
+  const row = (t, sub, on, col) => `<div class="row" style="cursor:pointer" onclick="${on}"><div class="row-left"><div class="avatar" style="background:${col}1f;color:${col}">${icon('award',16)}</div><div><div class="row-title">${t}</div>${sub?`<div class="row-sub">${sub}</div>`:''}</div></div><div class="chevron">${icon('chevronL',14)}</div></div>`;
+  let out = '';
+  if(s){ // طالب (أو ملف حفظ مشرف)
+    const H = (s.certs||[]).slice().sort((a,b)=>(+a.juz||0)-(+b.juz||0)).map((c,i)=>row('شهادة إتمام حفظ '+(isNaN(+c.juz)?rpEsc(c.juz):'الجزء '+c.juz), c.date?dName(c.date):'', `window.myCertHifz('${s.id}',${i})`, '#0F7B3E'));
+    const T = TAJWEED_LEVELS.filter(l=>tjCertFile(s,l.key)).map(l=>{ const c = (s.tajCerts||{})[l.key]||{}; return row('شهادة '+rpEsc(tjxName(l.key)), c.date?dName(c.date):'', `window.tjCertView('${s.id}','${l.key}')`, '#7A5C2E'); });
+    let C = [];
+    if(state.role==='student' && state.studentId===s.id){ try{ const L = await crsLoad(); try{ await crsProgLoad(); }catch(e){} C = L.filter(c=>(c.lessons||[]).length && crsPct(c)>=100).map(c=>row('شهادة إتمام دورة «'+rpEsc(c.title||'')+'»', '', `window.crsCert('${c.id}')`, c.color||'#2F6FC2')); }catch(e){} }
+    out = sec('شهادات الحفظ','award',H) + sec('شهادات التجويد','award',T) + sec('شهادات الدورات','cap',C);
+    out += awMineHTML('s', s.id);
+  } else { // مشرف / مدير
+    const ti = (state.profile||{}).tajInfo||{};
+    const T = Object.entries(ti).filter(([k,c])=>c && c.file && c.file.drive).map(([k,c])=>row('شهادة '+rpEsc(tjxName(k)), c.certDate?dName(c.certDate):'', `window.myCertTaj('${k}')`, '#7A5C2E'));
+    out = sec('شهادات التجويد','award',T) + awMineHTML('u', state.personEmail||'');
+  }
+  return out || `<div class="empty" style="margin-top:18px">${icon('award',22)}<div style="margin-top:6px">لا توجد شهادات بعد</div></div>`;
+}
+window.myCertHifz = (sid, i) => { const s = findStudent(sid) || (cache.staff||[]).find(x=>x.id===sid); const c = s && (s.certs||[]).slice().sort((a,b)=>(+a.juz||0)-(+b.juz||0))[i]; if(c) certShow([{s, juz:c.juz}], c.date||todayStr()); };
+window.myCertTaj = k => { const c = ((state.profile||{}).tajInfo||{})[k]; if(c && c.file) tjdView({title:'شهادة '+tjxName(k), name:c.file.name, drive:c.file.drive}); };
+async function myCertsView(){
+  const S = state.role==='student' ? findStudent(state.studentId) : null;
+  return subheader('شهاداتي', state.role==='admin' ? 'accountAdmin' : state.role==='supervisor' ? 'accountSup' : homeRoute()) + await myCertsHTML(S);
+}
 // ---- عرض الشهادات في ملف الطالب / المشرف ----
 function awMineHTML(p, id){
   const L = awAll().map(a=>({a, i:(a.r||[]).findIndex(r=>r.p===p && r.id===id)})).filter(x=>x.i>=0 && (x.a.tpl || x.a.r[x.i].f)).sort((x,y)=>String(y.a.d||'').localeCompare(String(x.a.d||'')));
@@ -7462,6 +7487,7 @@ async function renderView(){
     case 'trackEdit': return trackEdit();
     case 'certHome': return certHome();
     case 'awards': return await awardsView();
+    case 'myCerts': return await myCertsView();
     case 'awardEdit': return await awardEdit();
     case 'certIssue': return await certIssue();
     case 'certDesigner': return certDesigner();
@@ -10783,7 +10809,7 @@ async function studentProfileView(mode){
   // طالب شعبة التجويد (أو مشرف التجويد بيشوف طالب من شعبة تحفيظ): بيبيّن التجويد والبيانات بس
   const showH = state.role==='student' ? !tajOnly(s) : seeHifz(s);
   const STU = state.role==='student';
-  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad'],['courses','الدورات','cap']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
+  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['certs','شهاداتي','award'],['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad'],['courses','الدورات','cap']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['certs','الشهادات'],['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
   if(!tabs.some(t=>t[0]===tab)) tab = state.params.tab = tabs[0][0];
   const stuHome = STU && tab==='hifz';
   const dash = showH ? studentDashboard(s, await ensureStudentDetail(s.id)) : '';
@@ -10803,7 +10829,7 @@ async function studentProfileView(mode){
       return (n || b.waGroup) ? `<div class="st-wa-row">${n ? `<a class="st-wa-ic" href="https://wa.me/${n}" target="_blank" rel="noopener" title="تواصل مع المشرف" aria-label="تواصل مع المشرف"><img src="${WA_GRP_IMG}" alt=""></a>` : ''}${b.waGroup ? `<a class="st-wa-ic" href="${rpEsc(b.waGroup)}" target="_blank" rel="noopener" title="مجموعة الشعبة" aria-label="مجموعة الشعبة">${grp}</a>` : ''}</div>` : ''; })()}${state.role!=='student' && pushCanSend() && !isOtherStu(s) ? `<button class="sr-open" onclick="window.psFor('${s.id}')">${icon('bell',14)} إشعار</button>` : ''}${state.role!=='student' && !isOtherStu(s) && canSee('vReports') && (showH || canSeeTajOf(s)) ? `<button class="sr-open" onclick="window.stuRepMenu('${s.id}',${showH?1:0},${canSeeTajOf(s)?1:0})">${icon('chart',15)} التقارير</button>` : ''}</div>
   </div>
   ${(()=>{ const have = k => tabs.some(t=>t[0]===k), T = k => tabs.find(t=>t[0]===k);
-    const G = [['q', ['hifz','tajweed','heart']], ['f', ['data','attendance','pay']], ['l', ['library','courses','cards','zad']]].map(g=>[g[0], g[1].filter(have)]).filter(g=>g[1].length);
+    const G = [['q', ['hifz','tajweed','heart','certs']], ['f', ['data','attendance','pay']], ['l', ['library','courses','cards','zad']]].map(g=>[g[0], g[1].filter(have)]).filter(g=>g[1].length);
     const cur = G.find(g=>g[1].includes(tab)) || G[0], sk = g => 'stuSub_'+(STU?'':'m')+g[0];
     const pick = g => { let k = ''; try{ k = localStorage.getItem(sk(g))||''; }catch(e){} return g[1].includes(k) ? k : g[1][0]; };
     try{ localStorage.setItem(sk(cur), tab); }catch(e){}
@@ -10816,7 +10842,7 @@ async function studentProfileView(mode){
   ${showH ? examCardHTML(s, from) : ''}
   ${showH ? streakCardHTML(s,'wk') : ''}
   ${showH ? studentDashboard(s, cache.details[s.id]||{}, 'map') : ''}` : tab==='attendance' && showH ? streakCardHTML(s,'att') : tab==='data' && showH ? studentDashboard(s, cache.details[s.id]||{}, 'stats') : '')}
-  ${STU ? (stuHome ? sessRemindHTML(s) + selfCard + dash + (showH ? planCardHTML(s, from) + examCardHTML(s, from) + streakCardHTML(s,'wk') : '') + `<div class="list" style="margin-top:16px"><div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${hifzAmt(s)||'—'}</span></div></div>` + awMineHTML('s', s.id) : tab==='attendance' && showH ? streakCardHTML(s,'att') : '') : ''}
+  ${STU ? (stuHome ? sessRemindHTML(s) + selfCard + dash + (showH ? planCardHTML(s, from) + examCardHTML(s, from) + streakCardHTML(s,'wk') : '') + `<div class="list" style="margin-top:16px"><div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${hifzAmt(s)||'—'}</span></div></div>` : tab==='attendance' && showH ? streakCardHTML(s,'att') : '') : ''}
   `;
 
   if(tab==='data'){
@@ -10834,7 +10860,6 @@ async function studentProfileView(mode){
       <div class="row"><span class="row-sub">مقدار الحفظ</span><span class="row-title">${hifzAmt(s)||'—'}</span></div>
       <div class="row"><span class="row-sub">النقاط</span><span class="row-title">${s.points||0}</span></div>
     </div>${s.notes? `<div class="alert" style="background:#FBF3DE;color:#8A6D1A;margin-top:12px">${icon('list',15)} ${s.notes}</div>`:''}`;
-    body += awMineHTML('s', s.id);
     if(state.role!=='student' && canEdit && canDo('editStudent') && !s.isStaff && !state.preview) body += await loginSecHTML(s);
     body += `    ${state.role==='student'?'':adjHtml}
     ${canEdit && canDo('editStudent')? `<button class="btn btn-outline" style="margin-top:14px" onclick="window.goto('adjustPointsForm',{id:'${s.id}',from:'${from}'})">${icon('star',15)} تعديل النقاط يدويًا</button>`:''}
@@ -10916,6 +10941,7 @@ async function studentProfileView(mode){
     if(tab==='cards') body += `<div style="margin-top:14px">${scHTML()}</div>`;
     if(tab==='zad') body += `<div style="margin-top:14px">${zadHTML()}</div>`;
     if(tab==='courses') body += `<div style="margin-top:4px">${await crsListHTML()}</div>`;
+    if(tab==='certs') body += await myCertsHTML(s);
     if(tab==='library') body += `<div style="margin-top:12px">${(await libraryView()).replace(/^<div class="subheader">[\s\S]*?<\/h1><\/div>/,'')}</div>`;
   }
   return subheader(s.name, backTarget) + body;
@@ -14871,6 +14897,7 @@ async function accountView(){
     <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input id="acc-pw-new2" type="password" autocomplete="new-password"></div>
     <button class="btn btn-primary" style="margin-top:8px" onclick="window.accChangePw()">${icon('check',16)} تغيير كلمة المرور</button><div id="acc-pw-alert"></div></details>
   <button class="btn btn-outline" style="margin-top:12px" onclick="window.accKickOthers()">${icon('power',16)} تسجيل الخروج من باقي الأجهزة</button><div id="acc-sec-alert"></div>`;
+  html += `<button class="btn btn-outline" style="margin-top:14px" onclick="window.goto('myCerts',{})">${icon('award',16)} شهاداتي</button>`;
   html += `<button class="btn btn-logout" style="margin-top:22px" onclick="window.logoutAsk()">تسجيل الخروج</button>`;
   return html;}
 
