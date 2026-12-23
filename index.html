@@ -897,6 +897,25 @@ body:not(.has-sd) .bottomnav.bn-c.bn-n6,body:not(.has-sd) .bottomnav.bn-c.bn-n7{
 @media print{.rp-stamp{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 <style>
+.yp-bdg{position:absolute;top:0;left:0;width:56px;height:62px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}.yp-bdg svg{display:block}.yp-bdg b{position:absolute;top:13px;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:var(--green);line-height:24px}.yp-bdg small{font-size:11px;font-weight:700;color:var(--gold);margin-top:1px}.yp-bdg.no svg circle{stroke-dasharray:4 4}.yp-bdg.no b{color:#999}.yp-bdg.no small{color:#999}
+.yp-lh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}.yp-lh div{background:#fff;border:1px solid var(--border,#E3E6EA);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column}.yp-lh b{font-size:20px;color:var(--green)}.yp-lh small{color:#888;font-size:12px}.yp-lr{cursor:pointer}.yp-lb{flex:1;min-width:0;display:grid;gap:3px}.yp-late{font-size:11px;background:#FBE5E2;color:#B23A3A;padding:1px 7px;border-radius:9px;margin-inline-start:4px}
+.yp-yrs{display:flex;gap:6px;margin-bottom:12px}.yp-yrs button{border:1px solid var(--border,#E3E6EA);background:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-weight:700;color:var(--text-muted,#777)}.yp-yrs button.on{background:var(--green);color:#fff;border-color:var(--green)}.yp-yrs small{opacity:.6}
+.yp-hero{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--border,#E3E6EA);border-radius:18px;padding:14px;margin-bottom:14px}.yp-hero .ring{margin:0;flex:none}.yp-hero .ring-num{margin-top:-70px}.yp-yrs button.no{border-style:dashed}
+.yp-hi{display:flex;flex-direction:column;gap:3px;min-width:0}.yp-hi>b{font-size:19px}.yp-hi>small{color:var(--text-muted,#888)}.yp-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.yp-sum span{font-size:12px;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.yp-tl{position:relative;padding-right:18px;margin-bottom:8px}.yp-tl:before{content:'';position:absolute;right:13px;top:10px;bottom:10px;width:2px;background:var(--border,#E3E6EA)}
+.yp-st{position:relative;margin-bottom:12px}.yp-dot{position:absolute;right:-18px;top:12px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #C9CED6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#888;z-index:1}
+.yp-st.now .yp-dot{border-color:var(--gold);color:var(--gold)}.yp-st.done .yp-dot{background:var(--green);border-color:var(--green);color:#fff}.yp-st.late .yp-dot{border-color:#C0392B;color:#C0392B}
+.yp-card{margin-right:20px;background:#fff;border:1px solid var(--border,#E3E6EA);border-radius:16px;padding:12px 14px}.yp-st.now .yp-card{border-color:var(--gold);box-shadow:0 2px 10px rgba(184,145,58,.12)}
+.yp-sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}.yp-sh>div:first-child{display:flex;flex-direction:column}.yp-sh small{color:var(--text-muted,#888);font-size:12px}
+.yp-chip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:#F1F2F4;color:#666;white-space:nowrap}.yp-st.done .yp-chip{background:var(--green-tint);color:var(--green)}.yp-st.now .yp-chip{background:#FBF0D1;color:#9a7410}.yp-st.late .yp-chip{background:#FBE5E2;color:#B23A3A}
+.yp-g{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #ECEEF1}.yp-gi{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.yp-gb{flex:1;min-width:0}.yp-gt{display:flex;justify-content:space-between;gap:8px;font-size:14px}.yp-gt small{color:var(--text-muted,#888);white-space:nowrap}.yp-bar{height:7px;border-radius:5px;background:#EEF0F3;margin-top:5px;overflow:hidden}.yp-bar i{display:block;height:100%;border-radius:5px}
+.yp-ed{display:grid;gap:10px}.yp-er{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.yp-es{background:#fff;border:1px solid var(--border,#E3E6EA);border-radius:16px;padding:12px;display:grid;gap:8px}
+.yp-es input,.yp-es select,.yp-ed .field select{border:1px solid var(--border,#DADDE2);border-radius:10px;padding:8px 10px;font:inherit;background:#fff}.yp-en{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.yp-es>.yp-er{flex-wrap:nowrap}.yp-es>.yp-er input{min-width:0}.yp-to{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted,#777)}.yp-eg{display:grid;gap:6px;background:#F7F8FA;border-radius:12px;padding:8px}.yp-eh{display:flex;justify-content:space-between;align-items:center}.yp-eh .yp-et{border:0;background:transparent;color:var(--c);font-weight:800;padding:2px 4px}.yp-ec{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.yp-eg span{font-size:13px;color:#777}.yp-et{font-weight:700}
+.yp-x{border:0;background:transparent;color:#B23A3A;padding:6px;border-radius:8px;display:flex}.yp-add{border:1px dashed var(--green);background:transparent;color:var(--green);border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:5px;justify-self:start}
+.yp-tc{background:#fff;border:1px solid var(--border,#E3E6EA);border-radius:16px;padding:12px 14px;margin-bottom:12px}.yp-tst{padding:7px 0;border-top:1px dashed #ECEEF1;font-size:14px}.yp-tst small{color:#888}.yp-tst div{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.yp-tst span{font-size:12px;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.yp-ap{display:grid;gap:6px;margin-top:10px;background:#F7F8FA;border-radius:12px;padding:10px}.yp-ap label{display:flex;gap:8px;align-items:center}.yp-ap small{color:#888}
 .cp-pg{display:grid;gap:10px}.cp-list{display:grid;gap:10px}.cp-card{display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:1px solid var(--border,#e5e5e5);border-radius:16px;padding:12px 14px;cursor:pointer}.cp-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--cb,#FBEBDD);color:var(--cc,#C0612B);flex:none}.cp-b{flex:1;min-width:0;display:grid;gap:2px}.cp-b b{font-size:15px}.cp-b small{color:var(--text-muted,#888);font-size:12.5px}.cp-live{background:#E3F1E8;color:var(--green);border-radius:999px;font-size:11.5px;padding:3px 9px;font-weight:700;white-space:nowrap}
 .cp-hd{color:var(--text-muted,#888);font-size:13px;display:flex;align-items:center;gap:6px}.cp-tabs{margin:2px 0}
 .cp-days{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.cp-days button{flex:none;border:1px solid var(--border,#ddd);background:var(--card,#fff);border-radius:12px;padding:6px 12px;display:grid;font:inherit;cursor:pointer;color:inherit}.cp-days button small{color:var(--text-muted,#888);font-size:11px}.cp-days button.on{background:var(--cc,#C0612B);border-color:var(--cc,#C0612B);color:#fff}.cp-days button.on small{color:#fff}
@@ -2495,7 +2514,7 @@ function canEditContentPerm(){ return state.role==='admin' || (state.capabilitie
 function canAddAdmin(){ return state.role==='admin' && state.canAddAdmin!==false; }
 async function loadAdmins(){ try{ const snap = await getDocs(query(collection(db,'people'), where('role','==','admin'))); cache.admins = snap.docs.map(xdoc); }catch(e){ cache.admins = cache.admins || []; } }
 async function loadSupervisors(){ const snap = await getDocs(query(collection(db,'people'), where('role','==','supervisor'))); cache.supervisors = snap.docs.map(xdoc); }
-async function loadContent(){ const snap = await getDocs(collection(db,'siteContent')); cache.content = {}; snap.docs.forEach(d=>{ const t = d.data().text; cache.content[d.id] = (typeof t==='string' && /^(cert_|crscert|courses_json$|rp_cfg$|sr_cfg$|library_json$|holidays$|tracks_json$|role_names$|msg_tpl$|taj_json$|tj_colors$|rev_edits$|rev_colors$|drive_url$|points_cfg$|level_names$|nav_cfg$|home_cfg$|rep_forms$|kh_colors$|fin_cats$|stt_colors$|wk_remind$|push_cfg$|awards$|open_msgs$|heart_style$|ijz_tabs$)/.test(d.id)) ? t : xclean(t); }); trLoad(); try{ applyPtsCfg(); }catch(e){} try{ applyLevelNames(); }catch(e){} }
+async function loadContent(){ const snap = await getDocs(collection(db,'siteContent')); cache.content = {}; snap.docs.forEach(d=>{ const t = d.data().text; cache.content[d.id] = (typeof t==='string' && /^(cert_|crscert|courses_json$|rp_cfg$|sr_cfg$|library_json$|holidays$|tracks_json$|role_names$|msg_tpl$|taj_json$|tj_colors$|rev_edits$|rev_colors$|drive_url$|points_cfg$|level_names$|nav_cfg$|home_cfg$|rep_forms$|kh_colors$|fin_cats$|stt_colors$|wk_remind$|push_cfg$|awards$|open_msgs$|heart_style$|ijz_tabs$|yp_tpl$)/.test(d.id)) ? t : xclean(t); }); trLoad(); try{ applyPtsCfg(); }catch(e){} try{ applyLevelNames(); }catch(e){} }
 const _detailInflight = {};
 async function ensureStudentDetail(sid, force){
   if(!cache.quizzes) await loadQuizzes();
@@ -5510,7 +5529,8 @@ async function campView(){
     const HR = R.some(x=>x.rq), HM = R.some(x=>x.mn);
     const tp = R.reduce((a,x)=>a+x.p,0);
     body = `<div class="fn-cards"><div class="fn-card"><span>الطلاب</span><b>${S.length}</b></div><div class="fn-card"><span>مجموع ${K.act}</span><b>${pgTxt(+tp.toFixed(2))}</b><small>صفحة</small></div><div class="fn-card"><span>الأيام</span><b>${days.length}</b></div></div>
-      <div class="pv-acts"><button class="td-btn solid" onclick="window.campPrint('${c.id}')">${icon('repdoc',15)} طباعة / PDF</button><button class="td-btn" onclick="window.campCerts('${c.id}')">${icon('award',15)} شهادات ${K.one}</button></div>
+      <button class="rp-cta" style="margin:10px 0" onclick="window.campSummary('${c.id}')"><span class="rp-cta-i">${icon('repdoc',18)}</span><span class="rp-cta-t"><b>ملخص ${K.one}</b><small>الأرقام بصفحة واحدة · PDF · طباعة · مشاركة</small></span></button>
+      <div class="pv-acts"><button class="td-btn solid" onclick="window.campPrint('${c.id}')">${icon('repdoc',15)} الجدول التفصيلي</button><button class="td-btn" onclick="window.campCerts('${c.id}')">${icon('award',15)} شهادات ${K.one}</button></div>
       ${R.length ? `<div class="tbl-wrap"><table class="cp-tbl"><thead><tr><th>#</th><th>الطالب</th><th>الحضور</th><th>${K.act} (صفحة)</th>${HR?'<th>الإنجاز</th>':''}<th>الأخطاء</th>${HM?'<th>الوقت</th>':''}</tr></thead><tbody>${R.map((x,i)=>`<tr><td>${i+1}</td><td><b>${rpEsc(x.n)}</b><small>${rpEsc(x.b)}</small></td><td>${x.a}/${campSlots(c)}</td><td><b>${pgTxt(x.p)}</b>${x.rq?`<small>من ${pgTxt(x.rq)}</small>`:''}</td>${HR?`<td>${x.rq?Math.round(x.p/x.rq*100)+'%':'—'}</td>`:''}<td>${x.er}</td>${HM?`<td>${x.mn?x.mn+' د':'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">لا يوجد طلاب</div>`}`;
   } else if(tab==='files'){
     body = (adm ? `<div class="field" style="margin:0"><label>لمن تظهر المرفقات التي سترفعها</label><select id="cp-fv">${campFvOpts(c, 'all')}</select></div><label class="btn btn-primary" style="cursor:pointer">${icon('plus',16)} رفع مرفقات (ملفات، مجلات، صور…)<input type="file" multiple hidden onchange="window.campFileUp('${c.id}',this)"></label><div class="row-sub" style="margin:2px 4px 6px">تُرفع على جوجل درايف في مجلد «${K.all} ← ${rpEsc(c.n||'')}». وتقدر تغيّر لمن يظهر كل مرفق من القائمة جنبه.</div>` : '') + campFilesHTML(c, adm, adm ? null : {staff:1});
@@ -5535,7 +5555,8 @@ async function campView(){
       <div class="section-title"><span class="bar"></span>الترويسة (غلاف أعلى الصفحة)</div>
       ${c.cover ? `<img class="cp-cover-pv" src="${c.cover}" alt="">` : '<div class="row-sub">لا يوجد غلاف — يظهر أعلى صفحة '+K.one+' وفي ملفات الطلاب</div>'}
       <div style="display:flex;gap:8px;margin-top:6px"><label class="td-btn solid" style="cursor:pointer;margin:0">${icon('plus',13)} ${c.cover?'تغيير الغلاف':'رفع غلاف'}<input type="file" accept="image/*" hidden onchange="window.campCoverUp('${c.id}',this)"></label>${c.cover?`<button class="td-btn" style="color:#B23A3A;margin:0" onclick="window.campCoverDel('${c.id}')">حذف الغلاف</button>`:''}</div>
-      <label class="cp-homechk"><input type="checkbox" id="cp-home" ${c.home?'checked':''}> إظهاره في الصفحة الرئيسية للجميع خلال فترة ${K.one} (تحت «نظرة اليوم»)</label>
+      <label class="cp-homechk"><input type="checkbox" id="cp-home" ${c.home?'checked':''} onchange="document.getElementById('cp-homeall').disabled=!this.checked"> إظهاره في الصفحة الرئيسية خلال فترة ${K.one} (تحت «نظرة اليوم»)</label>
+      <div class="field" style="margin:4px 26px 0 0"><select id="cp-homeall" ${c.home?'':'disabled'}><option value="">للمشاركين فقط (طلابه ومسجّلوه)</option><option value="1" ${c.homeAll?'selected':''}>لكل مستخدمي الموقع</option></select></div>
       <button class="btn btn-primary" style="margin-top:10px" onclick="window.campSaveSet('${c.id}')">${icon('check',15)} حفظ الإعدادات</button>
       <div class="section-title"><span class="bar"></span>الطلاب (${(c.sids||[]).length})</div>
       ${(c.sids||[]).length ? `<div class="cp-chips">${S.map(s=>`<span>${rpEsc(c.sn[s]||'')}<button onclick="window.campRmStu('${c.id}','${s}')">✕</button></span>`).join('')}</div>` : ''}
@@ -5727,8 +5748,8 @@ window.campSaveSet = async id => { const c = (cache.camps||[]).find(x=>x.id===id
   const n = document.getElementById('cp-n').value.trim(), f = document.getElementById('cp-f').value, t = document.getElementById('cp-t').value || f;
   if(!n) return alert('اكتب الاسم'); if(!f) return alert('حدد تاريخ البداية'); if(t<f) return alert('تاريخ النهاية قبل البداية'); if(campDays({from:f,to:t}).length>=60) return alert('المدة طويلة جدًا (60 يومًا كحد أقصى)');
   const rec = [...new Set([...document.querySelectorAll('.cp-rc:checked')].map(i=>i.value))], recN = {}; document.querySelectorAll('.cp-rc:checked').forEach(i=>recN[i.value] = i.dataset.n);
-  const home = !!(document.getElementById('cp-home')||{}).checked, bid = (document.getElementById('cp-b')||{}).value||'';
-  try{ await campUpd(id, {n, from:f, to:t, rec, recN, home, bid}); Object.assign(c, {n, from:f, to:t, rec, recN, home, bid}); cache.homeCamps = undefined; auditLog(ckOf(c).a+': حفظ الإعدادات', n, rec.length+' مسجّل'); navToast('تم الحفظ ✓'); render(); }catch(e){ alert('تعذّر الحفظ: '+e.message); } };
+  const home = !!(document.getElementById('cp-home')||{}).checked, homeAll = !!(document.getElementById('cp-homeall')||{}).value, bid = (document.getElementById('cp-b')||{}).value||'';
+  try{ await campUpd(id, {n, from:f, to:t, rec, recN, home, homeAll, bid}); Object.assign(c, {n, from:f, to:t, rec, recN, home, homeAll, bid}); cache.homeCamps = undefined; auditLog(ckOf(c).a+': حفظ الإعدادات', n, rec.length+' مسجّل'); navToast('تم الحفظ ✓'); render(); }catch(e){ alert('تعذّر الحفظ: '+e.message); } };
 window.campRcSync = el => { document.querySelectorAll('.cp-rc').forEach(x=>{ if(x!==el && x.value===el.value) x.checked = el.checked; }); campRcCnt(); };
 window.campRcAll = el => { el.closest('details').querySelectorAll('.cp-rc').forEach(x=>{ x.checked = el.checked; window.campRcSync(x); }); };
 function campRcCnt(){ document.querySelectorAll('.cp-rgi').forEach(g=>{ const L = [...g.querySelectorAll('.cp-rc')], n = L.filter(x=>x.checked).length, a = g.querySelector('.cp-rga'), t = g.querySelector('.cp-rgn'); if(a){ a.checked = n===L.length; a.indeterminate = n>0 && n<L.length; } if(t) t.textContent = (n?n+' من ':'')+L.length; }); }
@@ -5789,6 +5810,31 @@ window.campCerts = async id => { const c = (cache.camps||[]).find(x=>x.id===id);
     if(!String(c.n||'').trim()) return alert('اكتب الاسم أولًا من «الإعدادات»');
     const aid = 'aw'+Date.now().toString(36); L.push({id:aid, t:c.n, k:c.k==='hemma'?'hemma':'camp', d:c.to||c.from||todayStr(), tpl:1, r:R, by:state.personEmail||'', camp:id}); await awSaveAll(L);
     await campUpd(id, {aw:aid}); c.aw = aid; auditLog('شهادات '+ckOf(c).a, c.n||'', R.length+' طالب'); goto('awardEdit',{id:aid}); }catch(e){ alert('تعذّر: '+e.message); } };
+
+// ملخص المخيم / يوم الهمة: صفحة واحدة بالأرقام (PDF · طباعة · مشاركة)
+window.campSummary = id => { const c = (cache.camps||[]).find(x=>x.id===id); if(!c) return; const K = ckOf(c), esc = rpEsc, days = campDays(c), S = c.sids||[], se = campSes(c), nS = (se||[0]).length;
+  const attOf = (d, sid) => { const ks = se ? se.map(x=>campAK(d, x.id)) : [d]; return ks.map(k=>((c.att||{})[k]||{})[sid]); };
+  const pgDay = d => +S.reduce((a,sid)=>a+(((c.hl||{})[sid])||[]).filter(x=>x.d===d).reduce((b,x)=>b+(+x.p||0),0),0).toFixed(2);
+  const DR = days.map(d=>{ let p=0,l=0,a=0,e=0; S.forEach(sid=>attOf(d,sid).forEach(v=>{ if(v==='p') p++; else if(v==='l') l++; else if(v==='a') a++; else if(v==='e') e++; })); const tot = p+l+a+e; return {d, p, l, a, e, pct: tot ? Math.round((p+l)/tot*100) : null, pg: pgDay(d)}; });
+  const AT = DR.reduce((o,r)=>{ o.n += r.p+r.l+r.a+r.e; o.y += r.p+r.l; return o; },{n:0,y:0}), attPct = AT.n ? Math.round(AT.y/AT.n*100) : 0;
+  const R = S.map(sid=>({sid, n:c.sn[sid]||'', b:(c.sb||{})[sid], p:campPages(c,sid), a:campAttN(c,sid), er:campErrT(c,sid), mn:campMinT(c,sid)})).sort((x,y)=>y.p-x.p || y.a-x.a);
+  const tp = +R.reduce((a,x)=>a+x.p,0).toFixed(2), avg = R.length ? +(tp/R.length).toFixed(1) : 0, H = c.k==='hemma';
+  const BR = [...new Set(R.map(x=>x.b))].map(b=>{ const L = R.filter(x=>x.b===b); return {n:String((getBranch(b)||{}).name||'—'), k:L.length, p:+L.reduce((a,x)=>a+x.p,0).toFixed(2), a:L.reduce((a,x)=>a+x.a,0)}; }).sort((x,y)=>y.p-x.p);
+  const G = campGrp(c), GR = G ? G.list.map(g=>{ const L = R.filter(x=>(G.of||{})[x.sid]===g.id); return {n:g.n, k:L.length, p:+L.reduce((a,x)=>a+x.p,0).toFixed(2)}; }).filter(x=>x.k).sort((x,y)=>y.p-x.p) : [];
+  const dd = d => (+d.slice(8))+' '+AR_MONTHS[+d.slice(5,7)-1], col = K.col;
+  const tbl = (head, rows) => `<table class="atr-t pr pay-t stmt-t" style="margin-top:10px"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  const html = `<div class="rp-sheet atr-sh pay-sh stmt-sh" style="--ac:${col}">
+    <div class="atr-hd"><div><b>ملخص ${esc(c.n||K.a)}</b><span>${esc(dName(c.from)+(days.length>1?' — '+dName(c.to):''))}</span></div><div class="atr-hd-l"><img class="atr-wd" src="${LOGO_WORD}" alt="شعبة الحفاظ"><img class="atr-em" src="${LOGO_EMBLEM}" alt=""></div></div>
+    <div class="atr-k pr"><div><b>${R.length}</b><span>الطلاب</span></div><div><b>${days.length}</b><span>${days.length>2&&days.length<11?'أيام':'يوم'}${se?' · '+se.length+' جلسات':''}</span></div><div><b>${attPct}%</b><span>نسبة الحضور</span></div><div><b>${pgTxt(tp)}</b><span>مجموع ${K.act} (صفحة)</span></div></div>
+    <div class="stmt-who" style="margin-top:12px"><div style="flex:0 0 auto"><small>متوسط الطالب</small><b>${pgTxt(avg)} صفحة</b></div><div><small>الأوائل</small><b>${R.slice(0,3).filter(x=>x.p>0).map((x,i)=>`${i+1}. ${esc(x.n)} <small style="display:inline">(${pgTxt(x.p)} ص)</small>`).join(' · ')||'—'}</b></div></div>
+    ${days.length>1 ? tbl(['اليوم','حضور','تأخر','غياب','عذر','نسبة الحضور',K.act+' (صفحة)'], DR.map(r=>`<tr><td><b>${dd(r.d)}</b></td><td>${r.p}</td><td>${r.l||'—'}</td><td>${r.a?`<span class="att-a">${r.a}</span>`:'—'}</td><td>${r.e||'—'}</td><td>${r.pct==null?'—':r.pct+'%'}</td><td><b>${pgTxt(r.pg)}</b></td></tr>`).join('') + `<tr class="pc-foot"><td>المجموع</td><td>${DR.reduce((a,r)=>a+r.p,0)}</td><td>${DR.reduce((a,r)=>a+r.l,0)}</td><td>${DR.reduce((a,r)=>a+r.a,0)}</td><td>${DR.reduce((a,r)=>a+r.e,0)}</td><td>${attPct}%</td><td>${pgTxt(tp)}</td></tr>`) : ''}
+    ${BR.length>1 ? tbl(['الشعبة','الطلاب',K.act+' (صفحة)','متوسط الطالب'], BR.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td>${b.k}</td><td>${pgTxt(b.p)}</td><td>${pgTxt(+(b.p/b.k).toFixed(1))}</td></tr>`).join('')) : ''}
+    ${GR.length ? tbl(['الحلقة','الطلاب',K.act+' (صفحة)','متوسط الطالب'], GR.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td>${b.k}</td><td>${pgTxt(b.p)}</td><td>${pgTxt(+(b.p/b.k).toFixed(1))}</td></tr>`).join('')) : ''}
+    ${tbl(['#','الطالب','الحضور',K.act+' (صفحة)', ...(H?['الأخطاء','الوقت']:[])], R.map((x,i)=>`<tr><td>${p2(i+1)}</td><td><b>${esc(x.n)}</b></td><td>${x.a}/${campSlots(c)}</td><td><b>${pgTxt(x.p)}</b></td>${H?`<td>${x.er}</td><td>${x.mn?x.mn+' د':'—'}</td>`:''}</tr>`).join(''))}
+    <div class="atr-ft">صدر بتاريخ ${dName(todayStr())}</div></div>`;
+  const msg = 'السلام عليكم ورحمة الله،\nملخص '+(c.n||K.a)+':\nالطلاب '+R.length+' · الأيام '+days.length+' · الحضور '+attPct+'% · مجموع '+K.act+' '+pgTxt(tp)+' صفحة';
+  stmtOpen({title:'ملخص '+(c.n||K.a), who:dName(c.from), html, fname:'ملخص-'+(c.n||K.a), phones:false, x:null, level:'المخيمات', msg});
+};
 window.campPrint = id => { const c = (cache.camps||[]).find(x=>x.id===id); if(!c) return; const days = campDays(c);
   const R = (c.sids||[]).map(s=>({n:c.sn[s]||'', b:getBranch((c.sb||{})[s]).name||'', a:campAttN(c,s), p:campPages(c,s), rq:campReq(c,s), er:campErrT(c,s), mn:campMinT(c,s), E:((c.hl||{})[s]||[])})).sort((x,y)=>y.p-x.p || y.a-x.a);
   const w = window.open('', '_blank'); if(!w) return alert('اسمح بالنوافذ المنبثقة للطباعة');
@@ -5811,7 +5857,9 @@ function campsStuHTML(s){ const L = ((cache.campsBy||{})[s.id]||[]).slice().sort
       ${E.length ? `<div class="cp-hl">${E.map(x=>`<div><span>${days.length>1?'اليوم '+(days.indexOf(x.d)+1)+': ':''}${rpEsc(x.s)} ${x.f}–${x.t}</span><b>${pgTxt(x.p)} ص</b></div>`).join('')}</div>` : ''}${campFvList(c, {sid:s.id}).length ? `<div class="cp-fl-t">المرفقات</div>${campFilesHTML(c, false, {sid:s.id})}` : ''}</div></div>`; }).join('')}</div>`; }
 // شريط المخيم في الرئيسية (للجميع) خلال فترته — تحت «نظرة اليوم»
 async function campsHomeLoad(){ try{ const sn = await getDocs(query(collection(db,'camps'), where('home','==',true))); cache.homeCamps = sn.docs.map(xdoc); }catch(e){ cache.homeCamps = []; } return cache.homeCamps; }
-const campActive = () => { const today = todayStr(); return (cache.homeCamps||[]).filter(c=>c.from && c.from<=today && today<=(c.to||c.from)); };
+// من يرى المخيم في الرئيسية: المشاركون فقط (المدير، مسجّلو المخيم، طلابه) — أو الجميع إذا اختار المدير ذلك
+const campHomeVis = (c, sid) => c.homeAll || state.role==='admin' || (state.role!=='student' && (c.rec||[]).includes(state.personEmail)) || (!!sid && (c.sids||[]).includes(sid));
+const campActive = sid => { const today = todayStr(); return (cache.homeCamps||[]).filter(c=>c.from && c.from<=today && today<=(c.to||c.from) && campHomeVis(c, sid)); };
 function campBanOne(c, sid){ const today = todayStr(); const days = campDays(c), i = days.indexOf(today), mine = sid && (c.sids||[]).includes(sid), rec = state.role!=='student' && campIsRec(c);
     const tp = Object.values(c.hl||{}).flat().filter(x=>x.d===today).reduce((a,x)=>a+(+x.p||0),0);
     const js = rec ? `window.goto('campView',{id:'${c.id}'})` : mine ? `window.goto('studentProfile',{id:'${sid}',tab:'camps'})` : '';
@@ -5821,13 +5869,13 @@ function campBanOne(c, sid){ const today = todayStr(); const days = campDays(c),
     return `<div class="cp-ban" style="background:linear-gradient(135deg,${K.g})" ${js?`onclick="${js}"`:''}><div class="cp-ban-ic">${icon(K.ic,22)}</div><div style="flex:1;min-width:0"><b>${rpEsc(c.n||K.a)}</b><small>${days.length>1?'اليوم '+(i+1)+' من '+days.length+' · ':''}${sub}</small></div>${extra}${js?`<span class="cp-ban-ch">${icon('chevronL',16)}</span>`:''}</div>`; }
 function campBanner(sid){
   if(cache.homeCamps===undefined){ cache.homeCamps = null; campsHomeLoad().then(()=>{ if((cache.homeCamps||[]).length) render(); }); return ''; }
-  const L = campActive(); if(!L.length) return '';
+  const L = campActive(sid); if(!L.length) return '';
   if(L.length===1) return campBanOne(L[0], sid);
   const hm = L.every(c=>c.k==='hemma'), cp = L.every(c=>(c.k||'camp')==='camp'), K = ckOf(L[0]);
   const t = hm ? 'أيام الهمة الجارية' : cp ? 'المخيمات الجارية' : 'المخيمات وأيام الهمة الجارية';
   return `<div class="cp-ban" style="background:linear-gradient(135deg,${K.g})" onclick="window.goto('campsNow',{sid:'${sid||''}'})"><div class="cp-ban-ic">${icon(K.ic,22)}</div><div style="flex:1;min-width:0"><b>${t} (${L.length})</b><small>${L.map(c=>rpEsc(c.n||ckOf(c).a)).join(' · ')}</small></div><span class="cp-ban-ch">${icon('chevronL',16)}</span></div>`;
 }
-async function campsNowView(){ if(!cache.homeCamps) await campsHomeLoad(); const sid = (state.params||{}).sid||'', L = campActive();
+async function campsNowView(){ if(!cache.homeCamps) await campsHomeLoad(); const sid = (state.params||{}).sid||'', L = campActive(sid);
   return subheader('الجارية الآن', homeRoute()) + `<div class="cp-pg">${L.length ? L.map(c=>campBanOne(c, sid)).join('') : '<div class="empty">لا يوجد مخيم أو يوم همة جارٍ اليوم</div>'}</div>`; }
 
 // المرفقات والغلاف
@@ -7982,6 +8030,8 @@ async function renderView(){
     case 'tajReport': return await tajReportView();
     case 'addStudentForm': return addStudentForm();
     case 'plansHome': return plansHome();
+    case 'ypTpls': return await ypTplsView();
+    case 'stuPlan': return await stuPlanView();
     case 'planDetail': return planDetail();
     case 'revLevel': return revLevelView();
     case 'revCellEdit': return revCellEditView();
@@ -9253,7 +9303,7 @@ function plansHome(){
   return subheader('الخطط',homeRoute()) + `<div class="section-title"><span class="bar"></span>خطط الحفظ والمستويات</div>
   <div class="khana-grid">
     ${keys.map(k=>`<div class="khana" onclick="${state.editMode?'':`window.goto('planDetail',{key:'${k}'})`}"><div class="khana-icon">${icon(PLAN_KEYS[k].icon,21)}</div><div class="khana-label">${editable('plan_'+k+'_title','عنوان '+C('plan_'+k+'_title'))}</div><div class="khana-sub">${k==='hifz' ? Object.keys(TRACKS).length+' مسارات بمستوياتها' : k==='tajweed' ? 'الجمعية والأوقاف · 6 مستويات' : (parseInt(C('plan_'+k+'_levelCount'))||0)>0 ? (parseInt(C('plan_'+k+'_levelCount')))+' مستويات' : 'لم تُحدَّد بعد'}</div></div>`).join('')}
-  </div>`;
+  </div>${state.role==='admin' || state.role==='supervisor' ? `<div class="section-title" style="margin-top:18px"><span class="bar"></span>خطط الطلاب</div><div class="khana-grid"><div class="khana" onclick="window.goto('ypTpls',{})"><div class="khana-icon">${icon('target',21)}</div><div class="khana-label">الخطة السنوية</div><div class="khana-sub">${(()=>{ const n = cache.students.filter(x=>Object.keys(x.yp||{}).length && canEditBranch(x.branchId)).length; return n ? n+' طالبًا لديهم خطة' : 'مراحل وأهداف لكل طالب'; })()}</div></div></div>` : ''}`;
 }
 /* ===== خطط المراجعة (4 مستويات + الحرة) — البرامج مفرّغة من ملفات أكاديمية الإتقان ===== */
 const REV_PROGS = __REV_PROGS;
@@ -10022,7 +10072,7 @@ function branchDetail(){
   if(state.role==='admin' && !cache.supervisors) loadSupervisors().then(()=>{ if(state.view==='branchDetail') render(); }).catch(()=>{});
   return subheader(''+b.name, 'adminBranches') + brSaveBar(b) +
   (!editable && state.role==='supervisor' ? `<div class="alert" style="background:#EFEFEF;color:#888;margin-top:14px">${icon('eye',14)} عرض فقط — لا تملك صلاحية تعديل هذه الشعبة</div>` : '') + `
-  <div style="display:flex; flex-direction:column; align-items:center; margin-top:14px">${entityAvatar(72, b.photo, b.name, 'branch', b.id, state.role==='admin')}${b.photo && state.role==='admin' ? `<div class="row-sub" style="cursor:pointer; margin-top:6px; color:#B23A3A" onclick="window.removeEntityPhoto('branch','${b.id}')">إزالة الصورة</div>` : ''}</div>
+  <div style="display:flex; flex-direction:column; align-items:center; margin-top:14px; position:relative">${!tj && editable ? ypBrBadge(b.id) : ''}${entityAvatar(72, b.photo, b.name, 'branch', b.id, state.role==='admin')}${b.photo && state.role==='admin' ? `<div class="row-sub" style="cursor:pointer; margin-top:6px; color:#B23A3A" onclick="window.removeEntityPhoto('branch','${b.id}')">إزالة الصورة</div>` : ''}</div>
   ${tj ? `<div style="text-align:center;margin-top:8px"><span class="badge" style="background:#E5ECF7;color:#2F5B9A">شعبة تجويد</span></div>` : ''}
   ${(()=>{ const wa = !!(b.waGroup && canEditBranch(b.id)), bc = brVal(b,'color'), lt = rgbLum(hexRgb(bc))>0.6;
     const cnt = `<div class="stat-card br-cnt" style="text-align:center${wa?'':';margin-top:16px'}"><div class="stat-num">${students.length}</div><div class="stat-label">عدد الطلاب${tj && students.some(s=>s.tajBranchId===b.id) ? ` <small style="display:block;font-size:11.5px;margin-top:3px">منهم ${students.filter(s=>s.tajBranchId===b.id).length} من شعب التحفيظ</small>` : ''}</div></div>`;
@@ -11373,7 +11423,7 @@ async function studentProfileView(mode){
   const showH = state.role==='student' ? !tajOnly(s) : seeHifz(s);
   const STU = state.role==='student';
   try{ await campsOfStudent(s.id); }catch(e){}
-  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['certs','شهاداتي','award'], ...(((cache.campsBy||{})[s.id]||[]).length ? [['camps',campTabLbl(s.id),'campI']] : []),['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad'],['courses','الدورات','cap']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['certs','الشهادات'], ...(((cache.campsBy||{})[s.id]||[]).length ? [['camps',campTabLbl(s.id)]] : []),['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
+  const tabs = STU ? [['hifz','الحفظ','target'],['heart','قلب سليم','heart'],['tajweed','التجويد','award'],['certs','شهاداتي','award'], ...(((cache.campsBy||{})[s.id]||[]).length ? [['camps',campTabLbl(s.id),'campI']] : []),['attendance','المواعيد','calendar'],['pay','الدفع','wallet'],['library','المكتبة','gLib'],['cards','بطاقات السور','scards'],['zad','غريب الألفاظ','zad'],['courses','الدورات','cap']].filter(t=>(t[0]!=='hifz' && t[0]!=='pay' && t[0]!=='heart') || showH) : [['data','البيانات'],['hifz','الحفظ'],['heart','قلب سليم'],['attendance','المواعيد'],['tajweed','التجويد'],['certs','الشهادات'], ...(((cache.campsBy||{})[s.id]||[]).length ? [['camps',campTabLbl(s.id)]] : []),['pay','الدفع'], ...(state.role==='student'?[['cards','بطاقات السور']]:[])].filter(t=>!(t[0]==='data' && !canSee('vStuData')) && !(t[0]==='pay' && isMus())).filter(t=>(t[0]!=='pay' || (canPay() && canEditBranch(s.branchId))) && (showH || !['hifz','attendance','pay','heart','yplan'].includes(t[0]))).filter(t=>!isOtherStu(s) || t[0]==='hifz');
   if(!tabs.some(t=>t[0]===tab)) tab = state.params.tab = tabs[0][0];
   const stuHome = STU && tab==='hifz';
   const dash = showH ? studentDashboard(s, await ensureStudentDetail(s.id)) : '';
@@ -11383,7 +11433,7 @@ async function studentProfileView(mode){
   const fabRec = (tab==='hifz' && mode==='manage' && state.role!=='student' && canHifzFor(s) && !s._noFab) ? `<button class="rec-fab" title="تسجيل ورد" aria-label="تسجيل ورد" onclick="window.goto('wirdForm',{id:'${s.id}',from:'${from}'})">${icon('plus',24,2.2)}</button>` : '';
   const editData = ((canEdit && canDo('editStudent')) ? `<button class="sr-open" onclick="window.goto('editStudentForm',{id:'${s.id}',from:'${from}'})">${icon('pencil',14,2)} تعديل البيانات</button>` : '')
     + (state.role==='admin' && !s.isStaff ? `<button class="sr-open" style="color:#B23A3A;border-color:#E7B4B4" onclick="window.deleteStudentFully('${s.id}','${from}')">${icon('trash',14,2)} حذف ملف الطالب</button>` : '');
-  let body = (fabRec ? `<div class="fab-stack">${fabRec}</div>` : '') + (STU ? kidsBarHTML() : '') + (stuHome ? pushStuCard() + campBanner(s.id) : '') + `<div style="display:flex; flex-direction:column; align-items:center; margin-top:6px">
+  let body = (fabRec ? `<div class="fab-stack">${fabRec}</div>` : '') + (STU ? kidsBarHTML() : '') + (stuHome ? pushStuCard() + campBanner(s.id) : '') + `<div style="display:flex; flex-direction:column; align-items:center; margin-top:6px; position:relative">${showH ? ypBadge(s, canEdit) : ''}
     ${entityAvatar(64, s.photo, s.name, 'student', s.id, canEditBranch(s.branchId) && canDo('editStudent'))}
     ${s.photo && canEditBranch(s.branchId) && canDo('editStudent') ? `<div class="row-sub" style="cursor:pointer; margin-top:6px; color:#B23A3A" onclick="window.removeEntityPhoto('student','${s.id}')">إزالة الصورة</div>` : ''}
     <div style="font-weight:700; margin-top:9px; display:flex; align-items:center; gap:8px; justify-content:center">${s.name}</div>
@@ -11510,6 +11560,232 @@ async function studentProfileView(mode){
     if(tab==='library') body += `<div style="margin-top:12px">${(await libraryView()).replace(/^<div class="subheader">[\s\S]*?<\/h1><\/div>/,'')}</div>`;
   }
   return subheader(s.name, backTarget) + body;
+}
+/* ===== الخطة السنوية لكل طالب: مراحل، وكل مرحلة أهداف (حفظ · تجويد · مراجعة) تُحسب تلقائيًا من ملف الطالب =====
+   students/{sid}.yp = {'2027': {st:[{n, to, g:[{t:'h', n, j} | {t:'t', k} | {t:'r', m:'j'|'m', n}]}], tpl}}
+   القوالب: siteContent/yp_tpl = {list:[{id, n, y, st}]} */
+const YP_T = {h:['حفظ','book','#0F7B3E'], t:['تجويد','award','#2F5B9A'], r:['مراجعة','trend','#B8913A']};
+let YPD = null; // مسودة المحرر: {ctx:'stu'|'tpl', sid|id, y, n, st}
+function ypTpls(){ try{ const o = JSON.parse((cache.content||{}).yp_tpl||'{}'); return Array.isArray(o.list) ? o.list : []; }catch(e){ return []; } }
+async function ypTplsSave(list){ const text = JSON.stringify({list}); await setDoc(doc(db,'siteContent','yp_tpl'), {text}, {merge:true}); cache.content.yp_tpl = text; }
+function ypJuz(v){ const o = new Set(); String(v||'').replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،\s]+/).forEach(x=>{ const m = /^(\d+)(?:-(\d+))?$/.exec(x.trim()); if(!m) return; let a = +m[1], b = +(m[2]||m[1]); if(a>b) [a,b] = [b,a]; for(let k=Math.max(1,a); k<=Math.min(30,b); k++) o.add(k); }); return [...o].sort((a,b)=>a-b); }
+function ypJuzTxt(L){ const out = []; for(let i=0;i<L.length;){ let j = i; while(j+1<L.length && L[j+1]===L[j]+1) j++; out.push(i===j ? String(L[i]) : L[i]+'–'+L[j]); i = j+1; } return out.join('، '); }
+const ypNJ = n => { n = +n||0; return n===1 ? 'جزء واحد' : n===2 ? 'جزأين' : (n>=3 && n<=10 && n%1===0) ? fmtNum(n)+' أجزاء' : fmtNum(n)+' جزءًا'; };
+function ypLbl(g){
+  if(g.t==='h'){ const J = ypJuz(g.j); return J.length ? 'حفظ '+(J.length===1?'الجزء ':'الأجزاء ')+ypJuzTxt(J) : 'حفظ '+ypNJ(g.n); }
+  if(g.t==='t'){ const L = TAJWEED_LEVELS.find(x=>x.key===g.k); return 'إنهاء '+(L ? L.label : 'مستوى التجويد'); }
+  if(g.t==='r') return g.m==='m' ? 'مراجعة المحفوظ كاملًا '+(+g.n===1?'مرة واحدة':+g.n===2?'مرتين':fmtNum(+g.n||1)+' مرات') : 'مراجعة '+ypNJ(g.n);
+  return '';
+}
+const ypShort = d => (+d.slice(8,10))+' '+AR_MONTHS[+d.slice(5,7)-1];
+function ypYear(s, y){ return ((s.yp||{})[y]) || null; }
+function ypRanges(P, y){ let prev = y+'-01-01'; return (P.st||[]).map(S=>{ const to = S.to || y+'-12-31', r = {from:prev, to}; const d = new Date(to+'T12:00:00'); d.setDate(d.getDate()+1); prev = ymdLocal(d); return r; }); }
+// تقدّم هدف واحد: {pct, val}
+function ypProg(g, s, det, R){
+  const inR = r => r.date && r.date>=R.from && r.date<=R.to;
+  const pages = k => +((det[k]||[]).filter(inR).reduce((a,r)=>a+(Number(recPages(r))||0),0)).toFixed(1);
+  if(g.t==='h'){
+    const J = ypJuz(g.j);
+    if(J.length){ let I = null; try{ I = studentInsights(s, det); }catch(e){} let tot = 0, got = 0; J.forEach(k=>{ const [a,b] = juzRange(k); for(let p=a;p<=b;p++){ tot++; if(I && I.mem && I.mem.has(p)) got++; } }); return {pct: tot ? Math.min(100, Math.round(got/tot*100)) : 0, val: fmtNum(+(got/20).toFixed(1))+' / '+fmtNum(+(tot/20).toFixed(1))+' جزء'}; }
+    const need = (+g.n||0)*20, got = pages('hifzLog'); return {pct: need ? Math.min(100, Math.round(got/need*100)) : 0, val: fmtNum(+(got/20).toFixed(1))+' / '+fmtNum(+g.n||0)+' جزء'};
+  }
+  if(g.t==='t'){ const st = +((s.tajweedLevels||{})[g.k]||0); return {pct: st===2 ? 100 : st===1 ? 40 : 0, val: TAJWEED_STATUS[st]||'—'}; }
+  if(g.t==='r'){
+    const got = pages('reviewLog'); let need = (+g.n||0)*20;
+    if(g.m==='m'){ let mem = 0; try{ const I = studentInsights(s, det); mem = I && I.mem ? I.mem.size : 0; }catch(e){} need = mem*(+g.n||1); if(!need) return {pct:0, val:'لا يوجد محفوظ بعد'}; return {pct: Math.min(100, Math.round(got/need*100)), val: fmtNum(+(got/mem).toFixed(1))+' / '+fmtNum(+g.n||1)+' (مرة)'}; }
+    return {pct: need ? Math.min(100, Math.round(got/need*100)) : 0, val: fmtNum(+(got/20).toFixed(1))+' / '+fmtNum(+g.n||0)+' جزء'};
+  }
+  return {pct:0, val:''};
+}
+function ypYears(s){ const cy = +todayStr().slice(0,4); const L = new Set([cy, cy+1, ...Object.keys(s.yp||{}).map(Number)]); return [...L].filter(Boolean).sort(); }
+function ypDefYear(s){ const cy = +todayStr().slice(0,4), Y = s.yp||{}; return Y[cy] ? cy : Y[cy+1] ? cy+1 : (+todayStr().slice(5,7)>=10 ? cy+1 : (Object.keys(Y).map(Number).sort().pop() || cy)); }
+function ypStuHTML(s, det, canEdit){
+  const y = +(state.params.yy || ypDefYear(s));
+  if(YPD && YPD.ctx==='stu' && YPD.sid===s.id) return ypEditorHTML();
+  const yrs = `<div class="yp-yrs">${ypYears(s).map(x=>`<button class="${x===y?'on':''} ${(s.yp||{})[x]?'':'no'}" onclick="window.goto(state.view,{...state.params, yy:${x}})">${x}</button>`).join('')}</div>`;
+  const P = ypYear(s, y);
+  if(!P || !(P.st||[]).length) return yrs + `<div class="empty"><div class="e-icon">${icon('target',30)}</div>لا توجد خطة لسنة ${y}${canEdit?`<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary" style="width:auto" onclick="window.ypEdit('${s.id}',${y})">${icon('plus',16)} إنشاء خطة ${y}</button></div>`:''}</div>`;
+  const R = ypRanges(P, y), today = todayStr();
+  let all = [];
+  const stages = P.st.map((S,i)=>{
+    const G = (S.g||[]).map(g=>({g, ...ypProg(g, s, det, R[i])})), pct = G.length ? Math.round(G.reduce((a,x)=>a+x.pct,0)/G.length) : 0; all = all.concat(G);
+    const stt = pct>=100 ? ['done','أُنجزت'] : today>R[i].to ? ['late','متأخرة'] : today>=R[i].from ? ['now','جارية'] : ['next','قادمة'];
+    return `<div class="yp-st ${stt[0]}"><div class="yp-dot">${pct>=100?icon('check',14,3):i+1}</div><div class="yp-card">
+      <div class="yp-sh"><div><b>${rpEsc(S.n||('المرحلة '+(i+1)))}</b><small>${ypShort(R[i].from)} – ${ypShort(R[i].to)}</small></div><span class="yp-chip">${stt[1]} · ${pct}٪</span></div>
+      ${G.map(x=>{ const T = YP_T[x.g.t]||YP_T.h; return `<div class="yp-g"><span class="yp-gi" style="--c:${T[2]}">${icon(T[1],15)}</span><div class="yp-gb"><div class="yp-gt"><b>${rpEsc(ypLbl(x.g))}</b><small>${rpEsc(x.val)}</small></div><div class="yp-bar"><i style="width:${x.pct}%;background:${T[2]}"></i></div></div></div>`; }).join('') || '<div class="row-sub">لا أهداف في هذه المرحلة</div>'}
+    </div></div>`; }).join('');
+  const tot = all.length ? Math.round(all.reduce((a,x)=>a+x.pct,0)/all.length) : 0;
+  const by = t => { const L = all.filter(x=>x.g.t===t); return L.length ? Math.round(L.reduce((a,x)=>a+x.pct,0)/L.length) : null; };
+  return yrs + `<div class="yp-hero"><div class="ring">${ringSvg(tot)}</div><div class="yp-hi"><b>خطة ${y}</b><small>${P.st.length===1?'مرحلة واحدة':P.st.length===2?'مرحلتان':P.st.length+' مراحل'} · ${all.length} ${all.length>=3&&all.length<=10?'أهداف':'هدفًا'}</small>
+    <div class="yp-sum">${['h','t','r'].map(t=>by(t)==null?'':`<span style="--c:${YP_T[t][2]}">${YP_T[t][0]} <b>${by(t)}٪</b></span>`).join('')}</div></div></div>
+    <div class="yp-tl">${stages}</div>
+    <div class="row-sub" style="margin:4px 4px 10px">يُحسب التقدّم تلقائيًا من ملف الطالب: الحفظ والمراجعة من الأوراد المسجّلة في فترة كل مرحلة، والتجويد من حالة المستوى.</div>
+    ${canEdit?`<div style="text-align:center;margin-bottom:16px"><button class="sr-open" onclick="window.ypEdit('${s.id}',${y})">${icon('pencil',14,2)} تعديل الخطة</button></div>`:''}`;
+}
+// ===== المحرر (للطالب وللقالب) =====
+const ypNewSt = (y, i) => ({n: i===0 ? 'الفصل الأول' : i===1 ? 'الفصل الثاني' : 'المرحلة '+(i+1), to: i===0 ? y+'-06-30' : y+'-12-31', g:[{t:'h', n:3, j:''}]});
+function ypEdit(sid, y){ const s = findStudent(sid); const P = s && ypYear(s, y); YPD = {ctx:'stu', sid, y:+y, st: JSON.parse(JSON.stringify(P ? P.st : [ypNewSt(y,0), ypNewSt(y,1)])), tpl: P ? P.tpl||'' : ''}; render(); }
+function ypTplEdit(id){ const T = ypTpls().find(x=>x.id===id); const y = T ? +T.y : (+todayStr().slice(0,4) + (todayStr().slice(5,7)>='10'?1:0)); YPD = {ctx:'tpl', id: T ? T.id : 't'+Date.now().toString(36), y, n: T ? T.n : 'الخطة العامة '+y, st: JSON.parse(JSON.stringify(T ? T.st : [ypNewSt(y,0), ypNewSt(y,1)]))}; goto('ypTpls',{t:'tpl', e:1}); }
+function ypSet(path, v){ if(!YPD) return; const k = path.split('.'); let o = YPD; for(let i=0;i<k.length-1;i++) o = o[k[i]]; const last = k[k.length-1]; o[last] = (last==='n' && k.length>1 && k[k.length-3]==='g') ? Number(v) : v; }
+function ypOp(op, a, b){ if(!YPD) return; const st = YPD.st;
+  if(op==='addSt') st.push(ypNewSt(YPD.y, st.length));
+  if(op==='delSt') st.splice(a,1);
+  if(op==='addG') st[a].g.push({t:'h', n:1, j:''});
+  if(op==='delG') st[a].g.splice(b,1);
+  if(op==='type'){ const t = b; st[a[0]].g[a[1]] = t==='h' ? {t, n:1, j:''} : t==='t' ? {t, k:TAJWEED_LEVELS[0].key} : {t, m:'j', n:5}; }
+  if(op==='year'){ const ny = +a; st.forEach(S=>{ if(S.to) S.to = ny+S.to.slice(4); }); YPD.y = ny; }
+  if(op==='tpl'){ const T = ypTpls().find(x=>x.id===a); if(T){ YPD.st = JSON.parse(JSON.stringify(T.st)); YPD.tpl = T.id; if(YPD.ctx==='stu' && +T.y!==YPD.y) ypOp('year', YPD.y); } }
+  render(); }
+function ypEditorHTML(){
+  const D = YPD, tpls = ypTpls();
+  const gRow = (g, i, j) => { const p = `st.${i}.g.${j}`;
+    const ctl = g.t==='h' ? `<input type="number" min="0.5" max="30" step="0.5" value="${+g.n||''}" oninput="window.ypSet('${p}.n',this.value)" style="width:74px"><span>جزء</span><input placeholder="أو أجزاء محددة: 26-30" value="${rpEsc(g.j||'')}" oninput="window.ypSet('${p}.j',this.value)" style="flex:1;min-width:120px">`
+      : g.t==='t' ? `<select onchange="window.ypSet('${p}.k',this.value)" style="flex:1">${TAJWEED_LEVELS.map(L=>`<option value="${L.key}" ${L.key===g.k?'selected':''}>${L.label}</option>`).join('')}</select>`
+      : `<select onchange="window.ypSet('${p}.m',this.value); render()" style="flex:1"><option value="j" ${g.m!=='m'?'selected':''}>عدد أجزاء</option><option value="m" ${g.m==='m'?'selected':''}>المحفوظ كاملًا (مرات)</option></select><input type="number" min="0.5" max="60" step="0.5" value="${+g.n||''}" oninput="window.ypSet('${p}.n',this.value)" style="width:74px"><span>${g.m==='m'?'مرة':'جزء'}</span>`;
+    return `<div class="yp-eg"><div class="yp-eh"><select class="yp-et" style="--c:${(YP_T[g.t]||YP_T.h)[2]}" onchange="window.ypOp('type',[${i},${j}],this.value)">${Object.entries(YP_T).map(([k,T])=>`<option value="${k}" ${k===g.t?'selected':''}>هدف ${T[0]}</option>`).join('')}</select><button class="yp-x" title="حذف الهدف" onclick="window.ypOp('delG',${i},${j})">${icon('trash',15)}</button></div><div class="yp-ec">${ctl}</div></div>`; };
+  return `<div class="yp-ed">
+    ${D.ctx==='tpl' ? `<div class="field"><label>اسم القالب</label><input value="${rpEsc(D.n||'')}" oninput="window.ypSet('n',this.value)"></div>` : ''}
+    <div class="yp-er"><div class="field" style="flex:1"><label>السنة</label><select onchange="window.ypOp('year',this.value)">${[0,1,2].map(k=>+todayStr().slice(0,4)-1+k).concat(D.y).filter((v,i,a)=>a.indexOf(v)===i).sort().map(v=>`<option ${v===D.y?'selected':''}>${v}</option>`).join('')}</select></div>
+      ${D.ctx==='stu' && tpls.length ? `<div class="field" style="flex:2"><label>البدء من قالب</label><select onchange="this.value && window.ypOp('tpl',this.value)"><option value="">— اختر قالبًا —</option>${tpls.map(T=>`<option value="${T.id}" ${T.id===D.tpl?'selected':''}>${rpEsc(T.n)}</option>`).join('')}</select></div>` : ''}</div>
+    ${D.st.map((S,i)=>`<div class="yp-es"><div class="yp-er"><span class="yp-en">${i+1}</span><input value="${rpEsc(S.n||'')}" placeholder="اسم المرحلة" oninput="window.ypSet('st.${i}.n',this.value)" style="flex:1"><button class="yp-x" title="حذف المرحلة" onclick="window.ypOp('delSt',${i})">${icon('trash',15)}</button></div><label class="yp-to">تنتهي في <input type="date" value="${S.to||''}" oninput="window.ypSet('st.${i}.to',this.value)" style="flex:1"></label>
+      ${(S.g||[]).map((g,j)=>gRow(g,i,j)).join('')}
+      <button class="yp-add" onclick="window.ypOp('addG',${i})">${icon('plus',14)} هدف</button></div>`).join('')}
+    <button class="btn btn-secondary" onclick="window.ypOp('addSt')">${icon('plus',15)} مرحلة جديدة</button>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-primary" onclick="window.ypSave()">حفظ</button><button class="btn btn-secondary" onclick="window.ypCancel()">إلغاء</button>${D.ctx==='stu' && findStudent(D.sid) && ypYear(findStudent(D.sid), D.y) ? `<button class="btn btn-secondary" style="color:#B23A3A;width:auto" onclick="window.ypDel()">${icon('trash',15)}</button>` : ''}</div></div>`;
+}
+function ypClean(st){ return st.map(S=>({n:String(S.n||'').trim(), to:S.to||'', g:(S.g||[]).filter(g=>g.t==='t' ? !!g.k : (+g.n>0 || (g.t==='h' && ypJuz(g.j).length))).map(g=>g.t==='h' ? {t:'h', n:+g.n||0, j:ypJuz(g.j).length ? String(g.j).trim() : ''} : g.t==='t' ? {t:'t', k:g.k} : {t:'r', m:g.m==='m'?'m':'j', n:+g.n||1})})).sort((a,b)=>(a.to||'9').localeCompare(b.to||'9')); }
+async function ypSave(){ const D = YPD; if(!D) return; const st = ypClean(D.st);
+  if(!st.length) return navToast('أضف مرحلة واحدة على الأقل');
+  try{
+    if(D.ctx==='stu'){ const s = findStudent(D.sid), v = {st, ...(D.tpl?{tpl:D.tpl}:{})}; await updateDoc(doc(db,'students',D.sid), {['yp.'+D.y]: v}); s.yp = {...(s.yp||{}), [D.y]: v}; YPD = null; navToast('حُفظت الخطة ✓'); goto(state.view, {...state.params, yy:D.y}); }
+    else { const L = ypTpls().filter(x=>x.id!==D.id); L.push({id:D.id, n:String(D.n||'').trim()||('الخطة العامة '+D.y), y:D.y, st}); await ypTplsSave(L); YPD = null; navToast('حُفظ القالب ✓'); goto('ypTpls',{t:'tpl'}); }
+  }catch(e){ navToast('تعذّر الحفظ: '+(e.message||e)); }
+}
+function ypCancel(){ const c = YPD && YPD.ctx; YPD = null; c==='tpl' ? goto('ypTpls',{t:'tpl'}) : render(); }
+async function ypDel(){ const D = YPD; if(!D || !confirm('حذف خطة '+D.y+' لهذا الطالب؟')) return; try{ await updateDoc(doc(db,'students',D.sid), {['yp.'+D.y]: deleteField()}); const s = findStudent(D.sid); if(s && s.yp) delete s.yp[D.y]; YPD = null; navToast('حُذفت الخطة'); render(); }catch(e){ navToast('تعذّر الحذف'); } }
+// ===== صفحة القوالب (المدير): إنشاء، تعديل، تطبيق على الشعب =====
+let YPA = null; // {id, br:Set, over}
+async function ypTplsView(){
+  if(YPD && YPD.ctx==='tpl') return subheader('قالب الخطة السنوية',"ypTpls',{t:'tpl'}") + ypEditorHTML();
+  const ADM = state.role==='admin', tb = ADM && state.params.t==='tpl' ? 'tpl' : 'stu';
+  const tabs = ADM ? `<div class="cp-tabs stu-tabs" style="margin:4px 0 12px">${[['stu','خطط الطلاب'],['tpl','القوالب']].map(([k,n])=>`<button class="${k===tb?'active on':''}" onclick="window.goto('ypTpls',{t:'${k}'})">${n}</button>`).join('')}</div>` : '';
+  const fromBr = state.params.from==='branch' && state.params.b, bk = fromBr ? `branchDetail',{id:'${state.params.b}'}` : 'plansHome';
+  if(tb==='stu') return subheader(fromBr ? 'خطط طلاب '+rpEsc((getBranch(state.params.b)||{}).name||'') : 'الخطة السنوية', bk) + (fromBr ? '' : tabs) + await ypStuListHTML();
+  return subheader('الخطة السنوية','plansHome') + tabs + ypTplListHTML();
+}
+// قائمة خطط الطلاب: كل طالب بنسبة إنجازه ومرحلته الحالية — تُحسب من ملفه
+async function ypStuListHTML(){
+  const cy = +todayStr().slice(0,4), y = +(state.params.yy || (+todayStr().slice(5,7)>=10 && cache.students.some(s=>ypYear(s,cy+1)) ? cy+1 : cy));
+  const brs = (cache.branches||[]).filter(b=>b.type!=='taj' && canEditBranch(b.id)), bS = n => String(n||'').replace(/^\s*شعبة\s+/,'');
+  const bid = brs.some(b=>b.id===state.params.b) ? state.params.b : (brs.length===1 ? brs[0].id : ''), only = state.params.f||'';
+  const studs = cache.students.filter(s=>brs.some(b=>b.id===s.branchId) && (!bid || s.branchId===bid));
+  const withP = studs.filter(s=>ypYear(s, y)), today = todayStr();
+  await Promise.all(withP.map(s=>ensureStudentDetail(s.id).catch(()=>null)));
+  const rows = withP.map(s=>{ const det = (cache.details||{})[s.id]||{}, P = ypYear(s, y), R = ypRanges(P, y), pct = ypPct(s, det, y)||0;
+    let cur = P.st.findIndex((S,i)=>today>=R[i].from && today<=R[i].to); if(cur<0) cur = today<R[0].from ? 0 : P.st.length-1;
+    const late = P.st.some((S,i)=>{ if(today<=R[i].to) return false; const G = S.g||[]; return G.length && G.some(g=>ypProg(g, s, det, R[i]).pct<100); });
+    return {s, pct, st:P.st[cur], late}; }).filter(r=>only!=='late' || r.late).sort((a,b)=>a.pct-b.pct);
+  const chip = (k, v, n) => `<button class="${(state.params[k]||'')===v?'on':''}" onclick="window.goto('ypTpls',{...state.params, ${k}:'${v}'})">${n}</button>`;
+  const avg = rows.length ? Math.round(rows.reduce((a,r)=>a+r.pct,0)/rows.length) : 0, nl = withP.length - studs.filter(s=>ypYear(s,y)).length;
+  return `<div class="yp-yrs">${[cy, cy+1].map(x=>`<button class="${x===y?'on':''}" onclick="window.goto('ypTpls',{...state.params, yy:'${x}'})">${x}</button>`).join('')}</div>
+    ${brs.length>1 && state.params.from!=='branch' ? `<div class="yp-yrs" style="flex-wrap:wrap">${chip('b','','الكل')}${brs.map(b=>chip('b', b.id, rpEsc(bS(b.name)))).join('')}</div>` : ''}
+    <div class="yp-yrs">${chip('f','','كل الطلاب')}${chip('f','late','المتأخرون')}</div>
+    <div class="yp-lh"><div><b>${withP.length}</b><small>لديهم خطة ${y}</small></div><div><b>${studs.length-withP.length}</b><small>بلا خطة</small></div><div><b>${avg}٪</b><small>متوسط الإنجاز</small></div></div>
+    ${rows.length ? `<button class="rp-cta" style="margin-bottom:10px" onclick="window.ypListStmt()"><span class="rp-cta-i">${icon('repdoc',18)}</span><span class="rp-cta-t"><b>كشف خطط الطلاب</b><small>PDF · طباعة · مشاركة</small></span></button>` : ''}
+    <div class="list">${rows.map(r=>`<div class="row yp-lr" onclick="window.goto('stuPlan',{id:'${r.s.id}',yy:${y},from:'ypTpls'})"><div class="yp-lb"><div class="yp-gt"><b>${rpEsc(r.s.name)}${r.late?' <span class="yp-late">متأخر</span>':''}</b><small>${r.pct}٪</small></div><small class="row-sub">${bid?'':rpEsc(bS((cache.branches.find(b=>b.id===r.s.branchId)||{}).name))+' · '}${rpEsc(r.st.n||'')}</small><div class="yp-bar"><i style="width:${r.pct}%;background:${r.late?'#C0392B':r.pct>=100?'var(--green)':'var(--gold)'}"></i></div></div></div>`).join('')}${only ? '' : studs.filter(s=>!ypYear(s,y)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(x=>`<div class="row yp-lr" onclick="window.goto('stuPlan',{id:'${x.id}',yy:${y},from:'ypTpls'})"><div class="yp-lb"><div class="yp-gt"><b style="color:#888">${rpEsc(x.name)}</b><small>بلا خطة</small></div><small class="row-sub">${bid?'':rpEsc(bS((cache.branches.find(b=>b.id===x.branchId)||{}).name))}</small></div></div>`).join('')}${!rows.length && (only || !studs.length) ? `<div class="empty"><div class="e-icon">${icon('target',30)}</div>${only?'لا يوجد طلاب متأخرون':'لا يوجد طلاب'}</div>` : ''}</div>
+    ${studs.length-withP.length && state.role==='admin' ? `<button class="yp-add" style="margin-top:12px" onclick="window.goto('ypTpls',{t:'tpl'})">${icon('plus',14)} تطبيق قالب على الطلاب بلا خطة</button>` : ''}`;
+}
+function ypTplListHTML(){
+  const L = ypTpls(), brs = (cache.branches||[]).filter(b=>b.type!=='taj');
+  const nWith = (T) => cache.students.filter(s=>{ const P = ypYear(s, T.y); return P && P.tpl===T.id; }).length;
+  return `<div class="row-sub" style="margin:4px 4px 12px">اصنع خطة عامة مرة واحدة، ثم طبّقها على شعبة أو أكثر. يستطيع المشرف بعدها تعديل خطة أي طالب من تبويب «الخطة السنوية» في ملفه.</div>
+  ${L.map(T=>{ const nG = T.st.reduce((a,S)=>a+S.g.length,0), open = YPA && YPA.id===T.id;
+    return `<div class="yp-tc"><div class="yp-sh"><div><b>${rpEsc(T.n)}</b><small>لعام ${T.y} · ${T.st.length===1?'مرحلة واحدة':T.st.length===2?'مرحلتان':T.st.length+' مراحل'} · ${nG} أهداف · ${nWith(T) ? 'مطبّق على '+(nWith(T)===1?'طالب واحد':nWith(T)===2?'طالبين':nWith(T)+' طلاب') : 'لم يُطبَّق بعد'}</small></div>
+      <div style="display:flex;gap:6px"><button class="yp-x" style="color:var(--green)" title="تعديل" onclick="window.ypTplEdit('${T.id}')">${icon('pencil',15)}</button><button class="yp-x" title="حذف" onclick="window.ypTplDel('${T.id}')">${icon('trash',15)}</button></div></div>
+      ${T.st.map(S=>`<div class="yp-tst"><b>${rpEsc(S.n)}</b> <small>حتى ${dName(S.to)}</small><div>${S.g.map(g=>`<span style="--c:${YP_T[g.t][2]}">${rpEsc(ypLbl(g))}</span>`).join('')}</div></div>`).join('')}
+      ${open ? `<div class="yp-ap"><b>طبّق على:</b>${brs.map(b=>`<label><input type="checkbox" ${YPA.br.has(b.id)?'checked':''} onchange="window.ypApBr('${b.id}',this.checked)"> ${rpEsc(b.name)} <small>(${cache.students.filter(s=>s.branchId===b.id).length})</small></label>`).join('')}
+        <label style="margin-top:6px"><input type="checkbox" ${YPA.over?'checked':''} onchange="window.ypApOver(this.checked)"> استبدال خطط ${T.y} الموجودة عند الطلاب</label>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-primary" onclick="window.ypApply()">تطبيق</button><button class="btn btn-secondary" onclick="window.ypApOpen('')">إلغاء</button></div></div>`
+      : `<button class="yp-add" style="margin-top:8px" onclick="window.ypApOpen('${T.id}')">${icon('user',14)} تطبيق على الطلاب</button>`}</div>`; }).join('') || `<div class="empty"><div class="e-icon">${icon('target',30)}</div>لا توجد قوالب بعد</div>`}
+  <button class="btn btn-primary" onclick="window.ypTplEdit('')">${icon('plus',16)} قالب جديد</button>`;
+}
+function ypApOpen(id){ YPA = id ? {id, br:new Set(), over:false} : null; render(); }
+function ypApBr(b, on){ if(YPA){ on ? YPA.br.add(b) : YPA.br.delete(b); } }
+function ypApOver(on){ if(YPA) YPA.over = on; }
+async function ypApply(){ const T = ypTpls().find(x=>x.id===(YPA||{}).id); if(!T) return; if(!YPA.br.size) return navToast('اختر شعبة واحدة على الأقل');
+  const L = cache.students.filter(s=>YPA.br.has(s.branchId) && (YPA.over || !ypYear(s, T.y)));
+  if(!L.length) return navToast('كل طلاب الشعب المختارة لديهم خطة '+T.y);
+  if(!confirm(`تطبيق «${T.n}» على ${L.length} طالبًا؟`)) return;
+  let k = 0; try{ for(const s of L){ const v = {st:T.st, tpl:T.id}; await updateDoc(doc(db,'students',s.id), {['yp.'+T.y]: v}); s.yp = {...(s.yp||{}), [T.y]: v}; k++; } navToast('طُبّقت الخطة على '+k+' طالبًا ✓'); YPA = null; render(); }catch(e){ navToast('توقف بعد '+k+': '+(e.message||e)); render(); } }
+async function ypTplDel(id){ if(!confirm('حذف القالب؟ (لا تُحذف الخطط المطبّقة على الطلاب)')) return; await ypTplsSave(ypTpls().filter(x=>x.id!==id)); render(); }
+Object.assign(window, {ypEdit, ypTplEdit, ypSet, ypOp, ypSave, ypCancel, ypDel, ypApOpen, ypApBr, ypApOver, ypApply, ypTplDel});
+
+// زر الخطة بزاوية صفحة الطالب: رقم السنة (27) وحوله حلقة نسبة الإنجاز
+function ypPct(s, det, y){ const P = ypYear(s, y); if(!P || !(P.st||[]).length || !det) return null; const R = ypRanges(P, y); let a = 0, n = 0; P.st.forEach((S,i)=>(S.g||[]).forEach(g=>{ a += ypProg(g, s, det, R[i]).pct; n++; })); return n ? Math.round(a/n) : 0; }
+function ypBadge(s, canEdit){
+  const y = ypDefYear(s), has = !!ypYear(s, y); if(!has && !canEdit) return '';
+  const pct = has ? (ypPct(s, (cache.details||{})[s.id], y) || 0) : 0, r = 21, c = 2*Math.PI*r;
+  return `<button class="yp-bdg ${has?'':'no'}" title="الخطة السنوية ${y}" aria-label="الخطة السنوية ${y}" onclick="window.goto('stuPlan',{id:'${s.id}',yy:${y},from:'${(state.params||{}).from||''}'})"><svg viewBox="0 0 50 50" width="50" height="50"><circle cx="25" cy="25" r="${r}" fill="none" stroke="var(--green-tint)" stroke-width="4"/>${has?`<circle cx="25" cy="25" r="${r}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c-c*pct/100}" transform="rotate(-90 25 25)"/>`:''}</svg><b>${String(y).slice(2)}</b><small>${has ? pct+'٪' : 'خطة'}</small></button>`;
+}
+
+// زر الخطة بزاوية صفحة الشعبة: متوسط إنجاز خطط طلابها لهذه السنة
+let __ypBrLd = {};
+function ypBrBadge(bid){
+  const cy = +todayStr().slice(0,4), L0 = cache.students.filter(s=>s.branchId===bid);
+  const y = L0.some(s=>ypYear(s,cy)) ? cy : (+todayStr().slice(5,7)>=10 || L0.some(s=>ypYear(s,cy+1))) ? cy+1 : cy;
+  const L = L0.filter(s=>ypYear(s,y)), need = L.filter(s=>!(cache.details||{})[s.id]);
+  if(need.length && !__ypBrLd[bid]){ __ypBrLd[bid] = 1; Promise.all(need.map(s=>ensureStudentDetail(s.id).catch(()=>null))).then(()=>{ if(state.view==='branchDetail' && state.params.id===bid) render(); }); }
+  const has = L.length>0, ok = has && !need.length, pct = ok ? Math.round(L.reduce((a,s)=>a+(ypPct(s, cache.details[s.id], y)||0),0)/L.length) : 0, r = 21, c = 2*Math.PI*r;
+  return `<button class="yp-bdg ${has?'':'no'}" title="خطط طلاب الشعبة ${y}" aria-label="خطط طلاب الشعبة ${y}" onclick="window.goto('ypTpls',{b:'${bid}',yy:'${y}',from:'branch'})"><svg viewBox="0 0 50 50" width="50" height="50"><circle cx="25" cy="25" r="${r}" fill="none" stroke="var(--green-tint)" stroke-width="4"/>${ok?`<circle cx="25" cy="25" r="${r}" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c-c*pct/100}" transform="rotate(-90 25 25)"/>`:''}</svg><b>${String(y).slice(2)}</b><small>${has ? (ok ? pct+'٪' : '…') : 'خطط'}</small></button>`;
+}
+
+// كشف الخطة (PDF · طباعة · مشاركة · واتساب للأهل) — بنفس تصميم كشوفات الموقع
+function ypStCalc(s, det, y){ const P = ypYear(s, y); if(!P) return null; const R = ypRanges(P, y), today = todayStr();
+  const st = P.st.map((S,i)=>{ const G = (S.g||[]).map(g=>({g, ...ypProg(g, s, det, R[i])})), pct = G.length ? Math.round(G.reduce((a,x)=>a+x.pct,0)/G.length) : 0;
+    return {S, R:R[i], G, pct, stt: pct>=100 ? ['pc-ok','أُنجزت'] : today>R[i].to ? ['pc-no','متأخرة'] : today>=R[i].from ? ['pc-pt','جارية'] : ['pc-pd','قادمة']}; });
+  const all = st.flatMap(x=>x.G), tot = all.length ? Math.round(all.reduce((a,x)=>a+x.pct,0)/all.length) : 0;
+  const by = t => { const L = all.filter(x=>x.g.t===t); return L.length ? Math.round(L.reduce((a,x)=>a+x.pct,0)/L.length)+'%' : '—'; };
+  return {P, st, tot, by}; }
+async function ypStmt(sid, y){
+  const s = findStudent(sid); if(!s) return; const det = await ensureStudentDetail(sid), C0 = ypStCalc(s, det, y); if(!C0) return;
+  const b = getBranch(s.branchId)||{}, esc = rpEsc, color = colorOfBranch(s.branchId), today = todayStr(); let n = 0;
+  const bar = (p, c) => `<span style="display:inline-block;width:70px;height:7px;border-radius:4px;background:#EEF0F3;vertical-align:middle;overflow:hidden;margin-inline-end:6px"><i style="display:block;height:100%;width:${p}%;background:${c}"></i></span>${p}%`;
+  const html = `<div class="rp-sheet atr-sh pay-sh stmt-sh" style="--ac:${color}">
+    <div class="atr-hd"><div><b>الخطة السنوية ${y}</b><span>${esc(b.name||'')}</span></div><div class="atr-hd-l"><img class="atr-wd" src="${LOGO_WORD}" alt="شعبة الحفاظ"><img class="atr-em" src="${LOGO_EMBLEM}" alt=""></div></div>
+    <div class="stmt-who"><div><small>الطالب</small><b>${esc(s.name||'')}</b></div><div><small>المراحل</small><b>${C0.st.length}</b></div><div><small>تاريخ الكشف</small><b>${esc(dName(today))}</b></div></div>
+    <div class="atr-k pr"><div><b>${C0.tot}%</b><span>إنجاز الخطة</span></div><div><b>${C0.by('h')}</b><span>الحفظ</span></div><div><b>${C0.by('r')}</b><span>المراجعة</span></div><div><b>${C0.by('t')}</b><span>التجويد</span></div></div>
+    <table class="atr-t pr pay-t stmt-t"><thead><tr><th>#</th><th>المرحلة</th><th>الهدف</th><th>المنجز</th><th>النسبة</th><th>الحالة</th></tr></thead><tbody>
+    ${C0.st.map(x=>x.G.map((G,j)=>`<tr><td>${p2(++n)}</td>${j===0?`<td rowspan="${x.G.length}"><b>${esc(x.S.n||'')}</b><br><small>${esc(ypShort(x.R.from))} – ${esc(ypShort(x.R.to))}</small></td>`:''}<td style="text-align:right"><b style="color:${YP_T[G.g.t][2]}">${YP_T[G.g.t][0]}:</b> ${esc(ypLbl(G.g))}</td><td>${esc(G.val)}</td><td style="white-space:nowrap">${bar(G.pct, YP_T[G.g.t][2])}</td>${j===0?`<td rowspan="${x.G.length}" class="${x.stt[0]}">${x.stt[1]}<br><small>${x.pct}%</small></td>`:''}</tr>`).join('')).join('')}
+    <tr class="pc-foot"><td></td><td>المجموع</td><td colspan="3">إنجاز الخطة</td><td>${C0.tot}%</td></tr>
+    </tbody></table>
+    <div class="atr-ft">يُحسب التقدّم من ملف الطالب: الحفظ والمراجعة من الأوراد المسجّلة في فترة كل مرحلة، والتجويد من حالة المستوى · صدر بتاريخ ${dName(today)}</div>
+  </div>`;
+  const msg = 'السلام عليكم ورحمة الله،\nالخطة السنوية '+y+' للطالب '+(s.name||'')+' — '+(b.name||'')+':\nنسبة الإنجاز '+C0.tot+'% · الحفظ '+C0.by('h')+' · المراجعة '+C0.by('r')+' · التجويد '+C0.by('t');
+  stmtOpen({title:'الخطة السنوية '+y, who:s.name||'', html, fname:'الخطة-السنوية-'+y+'-'+(s.name||''), phones: state.role!=='student' && phoneList(s).length>0, x:s, level:'كشوفات الخطط', msg});
+}
+async function ypListStmt(){
+  const y = +(state.params.yy || +todayStr().slice(0,4)), bid = state.params.b||'', esc = rpEsc, today = todayStr();
+  const L = cache.students.filter(s=>canEditBranch(s.branchId) && (!bid || s.branchId===bid) && ypYear(s, y));
+  await Promise.all(L.map(s=>ensureStudentDetail(s.id).catch(()=>null)));
+  const rows = L.map(s=>({s, C:ypStCalc(s, (cache.details||{})[s.id]||{}, y)})).sort((a,b)=>b.C.tot-a.C.tot);
+  const b = bid ? getBranch(bid)||{} : null, avg = rows.length ? Math.round(rows.reduce((a,r)=>a+r.C.tot,0)/rows.length) : 0;
+  const cur = C => { const x = C.st.find(z=>today>=z.R.from && today<=z.R.to) || C.st[C.st.length-1]; return x; };
+  const html = `<div class="rp-sheet atr-sh pay-sh stmt-sh" style="--ac:${b ? colorOfBranch(bid) : '#0F7B3E'}">
+    <div class="atr-hd"><div><b>خطط الطلاب ${y}</b><span>${esc(b ? (b.name||'') : 'كل الشعب')}</span></div><div class="atr-hd-l"><img class="atr-wd" src="${LOGO_WORD}" alt="شعبة الحفاظ"><img class="atr-em" src="${LOGO_EMBLEM}" alt=""></div></div>
+    <div class="atr-k pr"><div><b>${rows.length}</b><span>طالبًا لديهم خطة</span></div><div><b>${avg}%</b><span>متوسط الإنجاز</span></div><div><b>${rows.filter(r=>r.C.tot>=100).length}</b><span>أنجزوا الخطة</span></div><div class="${rows.filter(r=>r.C.st.some(x=>x.stt[1]==='متأخرة')).length?'r':''}"><b>${rows.filter(r=>r.C.st.some(x=>x.stt[1]==='متأخرة')).length}</b><span>متأخرون</span></div></div>
+    <table class="atr-t pr pay-t stmt-t"><thead><tr><th>#</th><th>الطالب</th>${b?'':'<th>الشعبة</th>'}<th>المرحلة الحالية</th><th>الحفظ</th><th>المراجعة</th><th>التجويد</th><th>الإنجاز</th></tr></thead><tbody>
+    ${rows.map((r,i)=>{ const x = cur(r.C); return `<tr><td>${p2(i+1)}</td><td><b>${esc(r.s.name)}</b></td>${b?'':`<td>${esc(String((getBranch(r.s.branchId)||{}).name||'').replace(/^\s*شعبة\s+/,''))}</td>`}<td class="${x.stt[0]}">${esc(x.S.n||'')} · ${x.stt[1]}</td><td>${r.C.by('h')}</td><td>${r.C.by('r')}</td><td>${r.C.by('t')}</td><td><b>${r.C.tot}%</b></td></tr>`; }).join('') || '<tr><td colspan="8">لا توجد خطط</td></tr>'}
+    </tbody></table>
+    <div class="atr-ft">صدر بتاريخ ${dName(today)}</div></div>`;
+  stmtOpen({title:'خطط الطلاب '+y, who: b ? b.name||'' : 'كل الشعب', html, fname:'خطط-الطلاب-'+y+(b?'-'+(b.name||''):''), phones:false, x:null, level:'كشوفات الخطط', msg:''});
+}
+Object.assign(window, {ypStmt, ypListStmt});
+async function stuPlanView(){
+  const s = findStudent(state.params.id || state.studentId); if(!s) return `<div class="empty">تعذّر إيجاد بيانات الطالب</div>`;
+  const det = await ensureStudentDetail(s.id), canEdit = state.role!=='student' && canEditBranch(s.branchId);
+  const head = subheader('الخطة السنوية · '+rpEsc(s.name), state.role==='student' ? 'studentHome' : state.params.from==='ypTpls' ? 'ypTpls' : `studentProfile',{id:'${s.id}',from:'${state.params.from||''}'}`);
+  const y = +(state.params.yy || ypDefYear(s)), has = !!ypYear(s, y) && !(YPD && YPD.ctx==='stu');
+  return head + `<div style="margin-top:8px">${has ? `<button class="rp-cta" style="margin-bottom:12px" onclick="window.ypStmt('${s.id}',${y})"><span class="rp-cta-i">${icon('repdoc',18)}</span><span class="rp-cta-t"><b>كشف الخطة</b><small>PDF · طباعة · مشاركة · واتساب</small></span></button>` : ''}${ypStuHTML(s, det, canEdit)}</div>`;
 }
 function ringSvg(pct){
   const r=42, c=2*Math.PI*r, off=c-(c*pct/100);
